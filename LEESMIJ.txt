@@ -1,0 +1,17 @@
+Recepten – installeren
+
+1. Zet alle bestanden uit deze map online op gratis hosting met https, bijvoorbeeld GitHub Pages:
+   - github.com > New repository > naam "recepten" > Public > Create
+   - Add file > Upload files > sleep alle bestanden hierin (niet de map zelf) > Commit
+   - Settings > Pages > Deploy from a branch > main / (root) > Save
+   - Na ongeveer een minuut staat de app op https://<jouw-naam>.github.io/recepten/
+
+2. Open die link op je telefoon in Chrome.
+   Menu (drie puntjes) > App installeren (of: Toevoegen aan startscherm) > Installeren.
+   De app staat daarna tussen je andere apps en opent zonder browserbalk.
+
+3. Bijwerken: upload het gewijzigde bestand opnieuw en verhoog VERSION in sw.js
+   (bijvoorbeeld naar recepten-v2), zodat je telefoon de nieuwe versie ophaalt.
+
+Je recepten staan alleen op je telefoon, niet in de repository.
+Maak af en toe een back-up via Recepten > ⋯ > Back-up opslaan.

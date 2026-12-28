@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141312" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Recepten</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141312);--side:light-dark(#efeeea,#0c0b0b);--ink:light-dark(#171615,#f2f0ec);--mute:light-dark(#615d58,#aaa59e);--line:light-dark(#e7e4df,#2c2a27);--soft:light-dark(#f4f2ee,#211f1d);--acc:light-dark(#d9452b,#f0694f);--accInk:#fff;--err:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--side);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+h1,h2,h3{margin:0;line-height:1.15}
+.btn,.sq,.add,.opt,.card,.blk,.re,.ib,.rtog,.pers button,.gp button,#nav button{transition:transform var(--sf-d,150ms) var(--sf,ease-out),background-color var(--ef-d,150ms) var(--ef,ease),color var(--ef-d,150ms) var(--ef,ease),border-color var(--ef-d,150ms) var(--ef,ease)}
+.btn:active,.sq:active,.add:active,.card:active,.re:active,.ib:active,.rtog:active,.pers button:active,.gp button:active,.fab:active{transform:scale(.96)}
+.filters button,.seg button,.days7 button,.times button,.stars button,.icg button{transition:background-color var(--ef-d,150ms) var(--ef,ease),color var(--ef-d,150ms) var(--ef,ease),border-color var(--ef-d,150ms) var(--ef,ease),box-shadow var(--ef-d,150ms) var(--ef,ease),transform var(--sf-d,150ms) var(--sf,ease-out)}
+.stars button:active{transform:scale(1.2)}
+.row span,.cing span{transition:color var(--ed-d,200ms) var(--ed,ease)}
+.fab{transition:transform var(--sf-d,150ms) var(--sf,ease-out)}
+#nav button svg{transition:color var(--ef-d,150ms) var(--ef,ease),transform var(--sf-d,150ms) var(--sf,ease-out)}
+#nav button[aria-current=page] svg{transform:translateY(-1px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<style>
+#app{position:relative;max-width:480px;margin:0 auto;min-height:100dvh;background:var(--bg);display:flex;flex-direction:column}
+#hd{position:sticky;top:0;z-index:5;height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 18px;background:var(--bg);border-bottom:1px solid var(--line)}
+#hd h1{font-size:22px;font-weight:800}
+#hd .back{display:flex;align-items:center;gap:4px;min-height:44px;padding:0 10px 0 2px;border:0;background:none;font-weight:600;font-size:16px;margin-left:-10px}
+.ib{width:44px;height:44px;display:grid;place-items:center;border:0;background:none;border-radius:10px}
+.ib svg{width:24px;height:24px}
+#view[data-sw]{touch-action:pan-y}
+#view{flex:1;padding-bottom:96px;padding-top:env(safe-area-inset-top)}
+#hd[hidden]{display:none}
+#nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;height:68px;display:flex;background:var(--bg);border-top:1px solid var(--line);z-index:6;padding-bottom:env(safe-area-inset-bottom)}
+#nav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;background:none;font-size:12px;font-weight:600;color:var(--mute)}
+#nav button svg{width:24px;height:24px}
+#nav button[aria-current=page]{color:var(--ink)}
+#nav button[aria-current=page] svg{color:var(--acc)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 18px;border-radius:12px;border:0;font-weight:700;font-size:16px;background:var(--ink);color:var(--bg)}
+.btn.acc{background:var(--acc);color:var(--accInk)}
+.btn.out{background:none;border:1.5px solid var(--ink);color:var(--ink)}
+.btn.ghost{background:none;color:var(--ink)}
+.btn:disabled{opacity:.35;cursor:default}
+.pad{padding:16px 18px}
+.chip{display:inline-flex;align-items:center;font-size:13px;font-weight:600;padding:5px 11px;border-radius:999px;background:var(--soft)}
+.ph{display:grid;place-items:center;border-radius:14px;overflow:hidden;color:rgba(0,0,0,.55);font-weight:800}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph.ico{color:#1d1b19}.ph.ico svg{width:46%;height:46%;max-width:150px}
+.bdg{position:absolute;right:8px;bottom:8px;width:34px;height:34px;border-radius:50%;background:#fff;color:#1d1b19;display:grid;place-items:center}.bdg svg{width:20px;height:20px}
+.empty{min-height:calc(100dvh - 200px);display:flex;flex-direction:column;justify-content:center;gap:12px;padding:24px}
+.empty h2{font-size:26px;text-align:center;margin-bottom:12px}
+</style>
+<div id="app">
+<header id="hd"></header>
+<main id="view"></main>
+<nav id="nav" aria-label="Tabs"></nav>
+</div>
+
+<style>
+.hero{margin:16px 18px 0;aspect-ratio:16/9}
+.hero span{font-size:72px}
+.rb{display:flex;flex-direction:column;gap:22px;padding:18px 18px 24px}
+.rb h2.t{font-size:30px;font-weight:800;letter-spacing:-.01em}
+.stars{display:flex;margin:-4px 0 0 -10px}
+.stars button{width:44px;height:44px;border:0;background:none;font-size:26px;line-height:1;color:var(--line);padding:0}
+.stars button.on{color:var(--acc)}
+.times{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.times button{padding:10px 12px;display:flex;flex-direction:column;align-items:flex-start;min-height:60px;border:0;background:var(--bg);text-align:left}
+.times button+button{border-left:1px solid var(--line)}
+.times button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.times button[aria-pressed=true] span{color:var(--bg)}
+.times span{font-size:13px;color:var(--mute)}.times b{font-size:18px}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.sec h3{font-size:18px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:baseline}
+.notes .ntxt{margin:0;padding:12px 14px;border-radius:12px;background:var(--soft);white-space:pre-line}
+.lnk{min-height:44px;border:0;background:none;font-weight:700;font-size:15px;text-decoration:underline;padding:0}
+.sec h3 small{font-size:14px;font-weight:500;color:var(--mute)}
+.pers{display:flex;align-items:center;gap:6px}
+.pers b{font-size:15px;font-weight:600;min-width:86px;text-align:center}
+.pers button{width:40px;height:40px;border-radius:10px;border:1.5px solid var(--ink);background:none;font-size:20px;font-weight:700;display:grid;place-items:center}
+.pers button:disabled{opacity:.3}
+.ing{display:flex;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.ing span{width:80px;flex:none;color:var(--mute)}
+ol.steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:10px}
+.cookbar{position:fixed;bottom:68px;left:50%;transform:translateX(-50%);width:100%;max-width:480px;padding:10px 18px;background:var(--bg);border-top:1px solid var(--line);z-index:4}
+.cookbar .btn{width:100%}
+.planned{align-self:flex-start;background:var(--ink);color:var(--bg)}
+.next{display:flex;gap:14px;align-items:center;padding:12px;border:1.5px solid var(--line);border-radius:14px;background:none;text-align:left;width:100%}
+.next .ph{width:76px;height:76px;flex:none;font-size:30px}
+.next small{color:var(--mute);font-size:14px}
+.lbl{font-size:13px;font-weight:700;color:var(--mute);margin-top:8px}
+</style>
+
+<style>
+.wknav{display:flex;align-items:center;justify-content:space-between;padding:8px 6px}
+.wknav div{text-align:center;display:flex;flex-direction:column}
+.wknav b{font-size:16px}.wknav span{font-size:14px;color:var(--mute)}
+.days{display:flex;flex-direction:column;gap:8px;padding:0 14px 0 8px;position:relative}
+.day{display:flex;align-items:center;gap:8px}
+.dt{width:44px;flex:none;display:flex;flex-direction:column;align-items:center;font-size:12px;font-weight:600;color:var(--mute)}
+.dt b{font-size:19px;color:var(--ink);width:34px;height:34px;display:grid;place-items:center;border-radius:50%}
+.day.today .dt b{background:var(--acc);color:#fff}
+.blk{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:66px;padding:8px 14px;border-radius:12px;border:0;text-align:left;color:#1d1b19}
+.bw{flex:1;display:flex;align-items:center;border-radius:12px;padding-right:6px}
+.bw .blk{background:none;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:pan-y}
+.bt{display:flex;flex-direction:column}
+.wi{width:36px;height:36px;flex:none;border-radius:50%;background:rgba(255,255,255,.6);display:grid;place-items:center}.wi svg{width:22px;height:22px}
+.re{width:44px;height:44px;flex:none;border:0;border-radius:10px;background:rgba(255,255,255,.6);color:#1d1b19;display:grid;place-items:center}.re svg{width:20px;height:20px}
+.re:disabled{opacity:.3}
+.day.over .bw,.day.over .blk.off{outline:3px solid var(--acc);outline-offset:2px}
+.day.lift .bw{opacity:.35}
+#ghost{position:fixed;z-index:50;pointer-events:none;border-radius:12px;box-shadow:0 16px 32px rgba(0,0,0,.3);opacity:.97}
+.blk b{font-size:16px}.blk i{font-style:normal;font-size:14px;opacity:.75}
+.blk.off{background:none;border:1.5px dashed var(--line);color:var(--mute);font-weight:600}
+.blk.skel{background:var(--soft)}
+.day.past{opacity:.45}
+.blk:disabled{cursor:default}
+.lock{position:absolute;left:60px;right:14px;top:40%;display:flex;justify-content:center}
+.lock span{background:var(--ink);color:var(--bg);font-weight:700;padding:10px 18px;border-radius:999px}
+</style>
+
+<style>
+.seg{display:flex;gap:4px;padding:4px;background:var(--soft);border-radius:12px}
+.seg button{flex:1;min-height:42px;border:0;border-radius:9px;background:none;font-weight:700;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.list{display:flex;flex-direction:column;gap:18px;padding:0 18px}
+.grp h3{font-size:16px;display:flex;align-items:center;gap:10px;margin-bottom:2px}
+.gt{flex:1;min-width:0;line-height:1.3}
+.gp{display:flex;align-items:center;gap:2px;flex:none;font-size:14px}
+.gp b{min-width:52px;text-align:center;font-weight:600}
+.gp button{width:36px;height:36px;border-radius:9px;border:1.5px solid var(--line);background:none;font-size:18px;font-weight:700;display:grid;place-items:center}
+.gp button:disabled{opacity:.3}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.grp.now{border:2px solid var(--ink);border-radius:14px;padding:12px 14px 4px}
+.row{display:flex;align-items:center;gap:14px;min-height:48px;border-bottom:1px solid var(--line);cursor:pointer}
+.row:last-child{border-bottom:0}
+.row input{width:22px;height:22px;margin:0;accent-color:var(--ink);flex:none}
+.row.done span{text-decoration:line-through;color:var(--mute)}
+.row small{margin-left:auto;color:var(--mute);font-size:13px}
+.srow{border-bottom:1px solid var(--line)}.srow:last-child{border-bottom:0}
+.rtog{flex:none;display:flex;align-items:center;gap:6px;min-height:36px;padding:0 10px;border-radius:999px;border:1.5px solid var(--line);background:none;font-size:13px;font-weight:700;color:var(--mute)}
+.rtog[aria-expanded=true]{border-color:var(--ink);color:var(--ink)}
+.subs{margin:0 0 8px 36px;padding-left:12px;border-left:2px solid var(--line)}
+.row.sub{min-height:44px;font-size:14px;gap:12px}.row.sub input{width:20px;height:20px}
+.coll{display:flex;align-items:center;gap:12px;min-height:52px;width:100%;padding:0 14px;border:0;border-radius:12px;background:var(--soft);font-weight:600;color:var(--mute);text-align:left}
+.ck{width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;flex:none}
+.ck svg{width:14px;height:14px}
+.pwrap{display:flex;flex-direction:column;gap:10px}
+.pchips2{display:flex;flex-wrap:wrap;gap:8px}
+.pchips2 .pman{border-style:dashed}
+.pchips2 button{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:none;font-weight:600;font-size:15px}
+.xrow{display:flex;align-items:center;border-bottom:1px solid var(--line)}.xrow:last-child{border-bottom:0}
+.pantry{display:flex;align-items:center;justify-content:space-between;min-height:48px;width:100%;padding:0 14px;border:0;border-radius:12px;background:var(--soft);font-size:15px;text-align:left}
+</style>
+
+<style>
+.banner{display:flex;align-items:center;gap:8px;margin:14px 18px 0;padding:8px 4px 8px 14px;border:1.5px solid var(--ink);border-radius:14px}
+.banner b{flex:1}
+.banner .btn{min-height:40px;padding:0 14px;font-size:14px}
+.tg{padding:18px 18px 0}
+.search{display:flex;align-items:center;gap:8px;margin:14px 18px 0;padding:0 4px 0 14px;min-height:50px;border-radius:14px;background:var(--soft)}
+.search svg{width:20px;height:20px;flex:none;color:var(--mute)}
+.search .ib[hidden]{display:none}
+.search input{flex:1;min-width:0;border:0;background:none;font-size:16px;height:48px;outline:none}
+.search input::-webkit-search-cancel-button{display:none}
+.search:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+.cimg{position:relative;display:block}
+.wtag{position:absolute;left:8px;top:8px;font-size:12px;font-weight:700;padding:4px 9px;border-radius:999px;background:#fff;color:#1d1b19}
+.wtag.now{background:var(--acc);color:#fff}
+.frow{display:flex;align-items:center;gap:4px;padding:14px 8px 2px 18px}
+.frow .filters{flex:1;padding:0}
+.filters{display:flex;gap:8px;overflow-x:auto;padding:14px 18px 2px;scrollbar-width:none}
+.filters button{flex:none;min-height:40px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:none;font-weight:700;font-size:15px}
+.filters button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.tg h2{font-size:18px;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.card{display:flex;flex-direction:column;gap:4px;border:0;background:none;padding:0;text-align:left}
+.card .ph{height:120px}.card .ph span{font-size:40px}
+.card b{font-size:16px;margin-top:4px;line-height:1.25}
+.card span{font-size:14px;color:var(--mute)}
+.fab{position:fixed;bottom:84px;right:max(18px,calc(50% - 222px));width:60px;height:60px;border-radius:50%;border:0;background:var(--acc);color:#fff;display:grid;place-items:center;box-shadow:0 6px 16px rgba(0,0,0,.25);z-index:4}
+.fab svg{width:28px;height:28px}
+</style>
+
+<style>
+.f{display:flex;flex-direction:column;gap:20px;padding:18px}
+.fl{display:flex;flex-direction:column;gap:6px}
+.fl>label,.fl>.lb{font-size:15px;font-weight:700}
+.in{min-height:50px;width:100%;border:1.5px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);font-size:16px}
+textarea.in{padding:12px;min-height:100px;resize:vertical}
+.in.bad{border-color:var(--err)}
+.err{color:var(--err);font-size:14px;font-weight:600}
+.irow{display:flex;gap:6px;align-items:center}
+.irow .q{width:70px;flex:none}.irow .u{width:84px;flex:none;padding:0 6px}
+.x{width:44px;height:50px;flex:none;border:0;background:none;font-size:22px;color:var(--mute)}
+.add{min-height:46px;border:1.5px dashed var(--line);border-radius:10px;background:none;font-weight:700}
+.n{width:22px;flex:none;font-weight:700;text-align:center}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.photo{height:180px;font-size:15px;color:var(--mute);background:var(--soft)}
+.step{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.step .ctl{display:flex;align-items:center;gap:12px}
+.step .ctl b{font-size:18px;min-width:20px;text-align:center}
+.sq{width:46px;height:46px;border-radius:10px;border:1.5px solid var(--ink);background:none;font-size:20px;font-weight:700}
+.days7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.days7 button{min-height:46px;border-radius:10px;border:1.5px solid var(--line);background:none;font-weight:700}
+.days7 button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.pchips{display:flex;flex-wrap:wrap;gap:8px}
+.pchips span{display:inline-flex;align-items:center;gap:2px;padding-left:12px;border:1.5px solid var(--ink);border-radius:999px;font-weight:600}
+.pchips button{width:36px;height:36px;border:0;background:none;font-size:18px}
+.set h2{font-size:18px}
+.set{display:flex;flex-direction:column;gap:12px}
+.proto{border-top:1px solid var(--line);padding-top:20px}
+</style>
+
+<style>
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20}
+.sheet{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:480px;background:var(--bg);border-radius:20px 20px 0 0;padding:10px 18px calc(22px + env(safe-area-inset-bottom));z-index:21;display:flex;flex-direction:column;gap:2px}
+.grab{width:44px;height:5px;border-radius:3px;background:var(--line);align-self:center;margin-bottom:10px}
+.sh-hd{display:flex;gap:14px;align-items:center;padding-bottom:12px;margin-bottom:4px;border-bottom:1px solid var(--line)}
+.sh-hd .ph{width:58px;height:58px;font-size:24px;flex:none}
+.sh-hd small{color:var(--mute)}
+.opt{min-height:54px;border:0;background:none;text-align:left;font-size:17px;font-weight:500;display:flex;align-items:center;gap:12px}
+.opt.big{border:1.5px solid var(--ink);border-radius:12px;padding:0 16px;flex-direction:column;align-items:flex-start;justify-content:center;gap:0;margin-bottom:10px;min-height:66px}
+.opt.big b{font-size:17px}.opt.big span{font-size:14px;color:var(--mute)}
+.opt.red{color:var(--err)}
+.modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:calc(100% - 40px);max-width:420px;background:var(--bg);border-radius:18px;padding:22px;z-index:21;display:flex;flex-direction:column;gap:12px}
+.modal h2{font-size:21px}
+.modal p{margin:0;color:var(--mute)}
+.modal .acts{display:flex;gap:10px;margin-top:6px}.modal .acts .btn{flex:1}
+.btn.red{background:var(--err);color:#fff}
+.icg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%}
+.icg button{min-height:92px;border:1.5px solid var(--line);border-radius:12px;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-weight:600;font-size:14px}
+.icg svg{width:34px;height:34px}
+.icg button[aria-pressed=true]{border:3px solid var(--ink);background:var(--soft)}
+#snack{position:fixed;left:50%;transform:translateX(-50%);bottom:80px;width:calc(100% - 24px);max-width:456px;min-height:54px;background:#222;color:#fff;border-radius:12px;display:flex;align-items:center;justify-content:space-between;padding:0 4px 0 16px;z-index:30;font-weight:500}
+#snack button{min-height:44px;padding:0 14px;border:0;background:none;color:#fff;font-weight:800}
+</style>
+
+<style>
+#cook{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;max-width:480px;margin:0 auto}
+#cook header{height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 8px;flex:none}
+#cook header button{min-height:44px;padding:0 12px;border:0;background:none;font-weight:700;font-size:16px}
+#cook header span{font-weight:700;padding:0 16px}
+#cs{flex:1;overflow-y:auto;padding:30vh 26px 40vh;display:flex;flex-direction:column;gap:34px;scroll-behavior:smooth}
+.cst{display:flex;gap:16px;align-items:flex-start;opacity:.28;font-size:22px !important;line-height:1.4 !important;transition:opacity var(--ed-d,220ms) var(--ed,ease),transform var(--sd-d,260ms) var(--sd,ease-out);transform-origin:left center;border:0;background:none;text-align:left;padding:0;font-size:20px;line-height:1.45}
+.cst .nr{width:38px;height:38px;flex:none;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font-size:16px;font-weight:800}
+.cst.cur{opacity:1;font-weight:700}
+.cst .nr{transition:background-color var(--ef-d,150ms) var(--ef,ease),border-color var(--ef-d,150ms) var(--ef,ease),color var(--ef-d,150ms) var(--ef,ease)}
+.cst.cur .nr{background:var(--acc);border-color:var(--acc);color:#fff}
+.csec{font-size:13px;font-weight:800;color:var(--mute);margin:0}
+.ingst{cursor:default}
+.cil{display:flex;flex-direction:column;flex:1}
+.cil b{font-size:15px;color:var(--mute);margin-bottom:4px}
+.cing{display:flex;align-items:center;gap:14px;min-height:46px;border-bottom:1px solid var(--line);font-size:18px;font-weight:500;line-height:1.3;cursor:pointer}
+.cing input{width:24px;height:24px;flex:none;margin:0;accent-color:var(--ink)}
+.cing:has(input:checked) span{text-decoration:line-through;color:var(--mute)}
+.ingst.ok .nr{background:var(--ink);border-color:var(--ink);color:var(--bg)}.ingst .nr svg{width:18px;height:18px}
+#cook footer{flex:none;padding:12px 18px calc(18px + env(safe-area-inset-bottom))}
+#cook footer .btn{width:100%;min-height:58px;font-size:18px}
+.demo{font-size:12px;color:var(--mute);text-align:center;padding:8px 0 0}
+</style>
+<div id="ov"></div>
+
+<script>
+{
+const ICON = {
+  today:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 11h16a8 8 0 0 1-16 0z"/><path d="M9 7c0-2 1.5-2 1.5-4M14 7c0-2 1.5-2 1.5-4"/></svg>',
+  week:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+  shop:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>',
+  book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M8 7h7"/></svg>',
+  gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+  back:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>',
+  more:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
+  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>',
+  reroll:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.7-4.4L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.7 4.4L20 16"/><path d="M20 21v-5h-5"/></svg>',
+  prev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>',
+  next:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>'
+};
+const FOOD = {
+  Pasta:'<path d="M3 12h18a9 9 0 0 1-18 0z"/><path d="M8 9c0-3 2-3 2-6M12 9c0-3 2-3 2-6M16 9c0-3 2-3 2-6"/>',
+  Vlees:'<ellipse cx="10" cy="10" rx="7" ry="5.5"/><path d="M14.5 14l5 5"/><circle cx="20.5" cy="20" r="1.5"/>',
+  Aardappel:'<path d="M6 8c3-5 12-4 13 2s-4 11-9 10S3 13 6 8z"/><path d="M9 10h.01M14 9h.01M12 15h.01"/>',
+  Vis:'<path d="M2 12c4-6 12-6 16 0-4 6-12 6-16 0z"/><path d="M18 12l4-4v8z"/><path d="M7 11h.01"/>',
+  Soep:'<path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M9 3v4M12 3v4M15 3v4"/>'
+};
+const foodSvg = n => FOOD[n] ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${FOOD[n]}</svg>` : '';
+const TINTS = ['#f6d8c8','#d6e6f5','#dcefd7','#e8dcf5','#f4edc6','#f5d6e2','#cfeceb','#efe0cf'];
+const UNITS = ['','g','kg','ml','l','el','tl','stuks','teen','blik','bos','snuf'];
+const DN = ['ma','di','wo','do','vr','za','zo'];
+const DL = ['maandag','dinsdag','woensdag','donderdag','vrijdag','zaterdag','zondag'];
+const MN = ['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'];
+const MF = ['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'];
+
+const I = (q,u,n) => ({q,u,n});
+const DUMMY = [
+ {id:'r1',title:'Pasta pesto met kip',desc:'Snelle doordeweekse pasta met verse pesto en geroosterde tomaatjes.',tags:['Pasta','Snel'],rating:4,serv:2,prep:10,cook:15,tint:0,
+  ings:[I(200,'g','penne'),I(2,'stuks','kipfilet'),I(90,'g','groene pesto'),I(250,'g','cherrytomaatjes'),I(50,'g','rucola'),I(30,'g','Parmezaanse kaas'),I('','','olijfolie')],
+  prepS:['Snijd de kipfilet in reepjes en halveer de tomaatjes.','Rasp de Parmezaanse kaas.'],
+  cookS:['Kook de penne volgens de verpakking.','Bak de kip in olijfolie goudbruin, ongeveer 6 minuten.','Voeg de tomaatjes toe en bak 2 minuten mee.','Meng de pasta met pesto, kip en tomaatjes. Serveer met rucola en kaas.'],src:'https://www.instagram.com/'},
+ {id:'r2',title:'Rode curry met garnalen',desc:'Romige Thaise curry met kokosmelk en knapperige groenten.',tags:['Aziatisch'],rating:5,serv:2,prep:15,cook:20,tint:1,
+  ings:[I(150,'g','jasmijnrijst'),I(200,'g','garnalen'),I(400,'ml','kokosmelk'),I(2,'el','rode currypasta'),I(1,'stuks','rode paprika'),I(150,'g','sperziebonen'),I(1,'stuks','limoen')],
+  prepS:['Snijd de paprika in reepjes en halveer de sperziebonen.','Pers de limoen uit.'],
+  cookS:['Kook de rijst.','Bak de currypasta 1 minuut in een wok.','Voeg de kokosmelk en groenten toe en laat 8 minuten pruttelen.','Voeg de garnalen toe en gaar 3 minuten. Breng op smaak met limoensap.'],src:''},
+ {id:'r3',title:'Shakshuka',desc:'Eieren gepocheerd in een kruidige tomatensaus.',tags:['Vegetarisch','Snel'],rating:4,serv:2,prep:10,cook:20,tint:4,
+  ings:[I(4,'stuks','eieren'),I(1,'blik','tomatenblokjes'),I(1,'stuks','ui'),I(2,'teen','knoflook'),I(1,'stuks','rode paprika'),I(1,'tl','komijn'),I(1,'bos','koriander'),I(2,'stuks','pitabroodjes'),I('','','olijfolie')],
+  prepS:['Snipper de ui, hak de knoflook en snijd de paprika in blokjes.'],
+  cookS:['Fruit ui, knoflook en paprika 5 minuten in olijfolie.','Voeg komijn en tomatenblokjes toe en laat 10 minuten inkoken.','Maak kuiltjes en breek de eieren erin. Deksel erop, 6 minuten.','Bestrooi met koriander en serveer met warme pita.'],src:''},
+ {id:'r4',title:'Zalm uit de oven met krieltjes',desc:'Alles op één bakplaat, met citroen en dille.',tags:['Vis','Oven'],rating:5,serv:2,prep:10,cook:30,tint:6,
+  ings:[I(2,'stuks','zalmfilet'),I(500,'g','krieltjes'),I(250,'g','broccoli'),I(1,'stuks','citroen'),I(1,'bos','dille'),I('','','olijfolie'),I('','','zout')],
+  prepS:['Verwarm de oven voor op 200 °C.','Halveer de krieltjes en snijd de broccoli in roosjes.'],
+  cookS:['Rooster de krieltjes met olijfolie en zout 15 minuten.','Leg zalm en broccoli erbij, met schijfjes citroen.','Bak nog 12 minuten en bestrooi met dille.'],src:'https://www.youtube.com/'},
+ {id:'r5',title:'Mexicaanse wraps',desc:'Gehakt, bonen en avocado in warme tortilla\u2019s.',tags:['Snel'],rating:3,serv:2,prep:15,cook:10,tint:5,
+  ings:[I(6,'stuks','tortillawraps'),I(300,'g','rundergehakt'),I(1,'blik','zwarte bonen'),I(1,'blik','mais'),I(1,'stuks','avocado'),I(100,'g','geraspte kaas'),I(1,'stuks','limoen')],
+  prepS:['Spoel bonen en mais af.','Prak de avocado met limoensap.'],
+  cookS:['Bak het gehakt rul.','Voeg bonen en mais toe en warm 3 minuten mee.','Verwarm de wraps en vul ze met gehakt, avocado en kaas.'],src:''},
+ {id:'r6',title:'Risotto met paddenstoelen',desc:'Romige risotto met kastanjechampignons en Parmezaan.',tags:['Vegetarisch'],rating:4,serv:2,prep:10,cook:30,tint:7,
+  ings:[I(200,'g','risottorijst'),I(250,'g','kastanjechampignons'),I(1,'stuks','ui'),I(750,'ml','groentebouillon'),I(50,'g','Parmezaanse kaas'),I(25,'g','roomboter')],
+  prepS:['Snipper de ui en snijd de champignons in plakjes.','Maak de bouillon warm.'],
+  cookS:['Fruit de ui in de boter en voeg de rijst toe.','Voeg scheut voor scheut bouillon toe, steeds roeren, ongeveer 20 minuten.','Bak de champignons apart goudbruin.','Roer champignons en kaas door de risotto.'],src:''},
+ {id:'r7',title:'Chili sin carne',desc:'Stevige vegetarische chili met bonen.',tags:['Vegetarisch','Stoofpot'],rating:4,serv:2,prep:15,cook:40,tint:2,
+  ings:[I(1,'blik','kidneybonen'),I(1,'blik','tomatenblokjes'),I(1,'stuks','ui'),I(1,'stuks','paprika'),I(2,'teen','knoflook'),I(1,'tl','chilipoeder'),I(150,'g','rijst')],
+  prepS:['Snipper ui en knoflook, snijd de paprika in blokjes.'],
+  cookS:['Fruit ui, knoflook en paprika.','Voeg chilipoeder, tomaten en bonen toe.','Laat 30 minuten zachtjes stoven.','Kook de rijst en serveer.'],src:''},
+ {id:'r8',title:'Pompoensoep',desc:'Fluweelzachte soep van flespompoen.',tags:['Soep','Vegetarisch'],rating:3,serv:2,prep:15,cook:25,tint:3,
+  ings:[I(1,'stuks','flespompoen'),I(1,'stuks','ui'),I(1,'l','groentebouillon'),I(100,'ml','kookroom'),I(1,'stuks','stokbrood')],
+  prepS:['Schil de pompoen en snijd hem in blokjes.','Snipper de ui.'],
+  cookS:['Fruit de ui en voeg de pompoen toe.','Voeg bouillon toe en kook 20 minuten.','Pureer de soep en roer de room erdoor.'],src:''}
+];
+
+let suppressClick = false;
+const KEY = 'recepten-proto-v1';
+const fresh = () => ({recipes:JSON.parse(JSON.stringify(DUMMY)).map(r => ({...r, icon:DICON[r.id]||''})), settings:{days:[1,1,0,1,1,0,1], persons:2, pantry:['zout','peper','olijfolie'], lastBackup:null, dismissed:null, sim:''}, plans:{}, checks:{}, view:'r'});
+let S;
+const DICON = {r1:'Pasta',r2:'Vis',r4:'Vis',r5:'Vlees',r8:'Soep'};
+try { S = JSON.parse(localStorage.getItem(KEY)) || fresh(); } catch(e) { S = fresh(); }
+S.recipes.forEach(r => { if (!('icon' in r)) r.icon = DICON[r.id] || ''; });
+S.extra ||= {}; S.seen ||= {};
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} };
+
+const ui = {q:'', noteEdit:null, ctx:null, pers:null, tf:'all', tab:'today', screen:null, id:null, from:null, wk:0, open:{}, undo:null, F:null, errs:{}, filter:[]};
+
+// ---------- dates
+const now = () => new Date();
+const pad = n => String(n).padStart(2,'0');
+const dk = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse = k => { const [y,m,d] = k.split('-').map(Number); return new Date(y,m-1,d); };
+const addD = (d,n) => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()+n); return x; };
+const dow = d => (d.getDay()+6)%7;
+const monday = d => addD(d, -dow(d));
+const wkOf = d => dk(monday(d));
+const shift = (wk,n) => dk(addD(parse(wk), 7*n));
+const today = () => { const n = now(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); };
+const short = d => `${d.getDate()} ${MN[d.getMonth()]}`;
+const range = wk => { const a = parse(wk), b = addD(a,6); return a.getMonth()===b.getMonth() ? `${a.getDate()} – ${b.getDate()} ${MF[b.getMonth()]}` : `${short(a)} – ${short(b)}`; };
+const nextVisible = () => dow(today()) >= 4;
+const listWeek = () => { const n = now(), t = today(), cur = wkOf(t); return (dow(t)===6 && n.getHours()>=8) ? shift(cur,1) : cur; };
+
+// ---------- helpers
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const R = id => S.recipes.find(r => r.id === id);
+const total = r => (+r.prep||0) + (+r.cook||0);
+const tint = r => TINTS[(r?.tint ?? 0) % TINTS.length];
+const ph = (r, cls='') => r?.photo ? `<div class="ph ${cls}" style="position:relative"><img src="${esc(r.photo)}" alt="">${badge(r)}</div>` : r?.icon && FOOD[r.icon] ? `<div class="ph ico ${cls}" style="background:${tint(r)}">${foodSvg(r.icon)}</div>` : `<div class="ph ${cls}" style="background:${tint(r)}" aria-hidden="true"><span>${esc((r?.title||'?')[0].toUpperCase())}</span></div>`;
+const badge = r => r?.icon && FOOD[r.icon] ? `<span class="bdg">${foodSvg(r.icon)}</span>` : '';
+const fmtQ = q => { if (q==='' || q==null || isNaN(q)) return ''; const v = Math.round(q*10)/10; return String(v).replace('.', ','); };
+const scaleQ = (q, r, n = S.settings.persons) => (q==='' || q==null) ? '' : q * n / (r.serv || 2);
+const ctxDay = () => ui.ctx && S.plans[ui.ctx.wk] ? S.plans[ui.ctx.wk].days[ui.ctx.i] : null;
+const dayPers = d => d && d.pers ? d.pers : S.settings.persons;
+const persons = () => { const d = ctxDay(); return d && d.on ? dayPers(d) : (ui.pers ?? S.settings.persons); };
+const gStep = (wk, g) => `<span class="gp"><button data-a="gpers" data-wk="${wk}" data-i="${g.day}" data-v="-1" aria-label="Minder personen voor ${DL[g.day]}" ${g.n<=1?'disabled':''}>−</button><b>${g.n} pers.</b><button data-a="gpers" data-wk="${wk}" data-i="${g.day}" data-v="1" aria-label="Meer personen voor ${DL[g.day]}">+</button></span>`;
+const amt = a => { const e = Object.entries(a.qs); return e.length ? e.map(([u,q]) => `${fmtQ(q)} ${u}`.trim()).join(' + ') + ' ' : ''; };
+const persTag = d => d && d.pers && d.pers !== S.settings.persons ? ` · ${d.pers} pers.` : '';
+const inPantry = n => S.settings.pantry.some(p => p.toLowerCase() === String(n).trim().toLowerCase());
+
+// ---------- planning
+function pick(wk, i, exclude) {
+  const plan = S.plans[wk];
+  const used = new Set(plan.days.filter((d,j) => j!==i && d.on && d.rid).map(d => d.rid));
+  let c = S.recipes.filter(r => !used.has(r.id) && r.id !== exclude);
+  if (!c.length) c = S.recipes.filter(r => r.id !== exclude);
+  if (!c.length) c = S.recipes.slice();
+  if (!c.length) return null;
+  const weeksSince = id => { let best = 99; Object.entries(S.plans).forEach(([w,pl]) => { if (w < wk && pl.days.some(d => d.on && d.rid === id)) best = Math.min(best, Math.round((parse(wk) - parse(w)) / 6048e5)); }); return best; };
+  const weight = r => (2 + (r.rating || 0)) * (0.4 + 0.3 * Math.min(weeksSince(r.id), 4));
+  const ws = c.map(weight), sum = ws.reduce((a,b) => a + b, 0);
+  let x = Math.random() * sum;
+  for (let k = 0; k < c.length; k++) { x -= ws[k]; if (x <= 0) return c[k].id; }
+  return c[c.length-1].id;
+}
+function ensure(wk) {
+  if (S.plans[wk]) return S.plans[wk];
+  S.plans[wk] = {days: S.settings.days.map(on => ({on:!!on, rid:null}))};
+  S.plans[wk].days.forEach((d,i) => { if (d.on) d.rid = pick(wk, i); });
+  save();
+  return S.plans[wk];
+}
+function autoPlan() {
+  if (!S.recipes.length) return;
+  const cur = wkOf(today());
+  ensure(cur);
+  if (nextVisible()) ensure(shift(cur,1));
+}
+function plannedOn(id) {
+  const t = today(), out = [];
+  Object.entries(S.plans).forEach(([wk,p]) => p.days.forEach((d,i) => { const dd = addD(parse(wk), i); if (d.on && d.rid===id && dd >= t) out.push(dd); }));
+  return out.sort((a,b) => a-b);
+}
+
+
+// ---------- motion (Material 3 springs: spatial damping 0.9, effects damping 1)
+const SPRINGS = {sf:[1400,.9], sd:[700,.9], ss:[300,.9], ef:[3800,1], ed:[1600,1], es:[800,1]};
+const EXIT = 'cubic-bezier(0.3, 0, 0.8, 0.15)';
+const M = {};
+const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+(() => {
+  const lin = (() => { try { return CSS.supports('transition-timing-function', 'linear(0, 1)'); } catch(e) { return false; } })();
+  const root = document.documentElement.style;
+  Object.entries(SPRINGS).forEach(([k,[st,z]]) => {
+    const w = Math.sqrt(st), wd = w * Math.sqrt(Math.max(1e-6, 1 - z*z));
+    const x = t => z < 1 ? 1 - Math.exp(-z*w*t) * (Math.cos(wd*t) + (z*w/wd) * Math.sin(wd*t)) : 1 - Math.exp(-w*t) * (1 + w*t);
+    let T = 0.05; while (T < 2 && Math.abs(1 - x(T)) + Math.abs(1 - x(T + .02)) > .002) T += .005;
+    const pts = Array.from({length:41}, (_, i) => +x(T*i/40).toFixed(4)); pts[40] = 1;
+    const ease = lin ? `linear(${pts.join(', ')})` : (k[0] === 's' ? 'cubic-bezier(0.05, 0.7, 0.1, 1)' : 'cubic-bezier(0.2, 0, 0, 1)');
+    M[k] = {d: Math.round(T*1000), e: ease};
+    root.setProperty(`--${k}`, ease); root.setProperty(`--${k}-d`, M[k].d + 'ms');
+  });
+})();
+function anim(el, frames, tok, opts = {}) {
+  if (!el || reduced() || !el.animate) return null;
+  const t = typeof tok === 'string' ? M[tok] : tok;
+  return el.animate(frames, {duration: t.d, easing: t.e, fill: 'both', ...opts});
+}
+let lastView = null, closeTok = 0;
+function setOv(html) { closeTok++; ov.innerHTML = html; }
+function enterOv() {
+  const scrim = ov.querySelector('.scrim'), sh = ov.querySelector('.sheet'), md = ov.querySelector('.modal'), ck = ov.querySelector('#cook');
+  anim(scrim, [{opacity:0},{opacity:1}], 'ed');
+  anim(sh, [{transform:'translateX(-50%) translateY(100%)'},{transform:'translateX(-50%) translateY(0)'}], 'sd', {fill:'none'});
+  anim(md, [{opacity:0, transform:'translate(-50%,-50%) scale(.94)'},{opacity:1, transform:'translate(-50%,-50%) scale(1)'}], 'sf', {fill:'none'});
+  anim(ck, [{opacity:0, transform:'translateY(32px)'},{opacity:1, transform:'none'}], 'ss', {fill:'none'});
+}
+function slideIn(sel, from = 1) { document.querySelectorAll(sel).forEach(el => anim(el, [{opacity:0, transform:`translateX(${40*from}px)`},{opacity:1, transform:'none'}], 'sd', {fill:'none'})); }
+function flyPhoto(src, r1, target, done) {
+  if (!src || !target || reduced() || !document.body.animate) { done && done(); return; }
+  const r2 = target.getBoundingClientRect();
+  if (r2.bottom < 0 || r2.top > innerHeight) { done && done(); return; }
+  const c = src.cloneNode(true);
+  Object.assign(c.style, {position:'fixed', left:r1.left+'px', top:r1.top+'px', width:r1.width+'px', height:r1.height+'px', margin:'0', zIndex:'60', pointerEvents:'none', overflow:'hidden'});
+  c.classList.remove('hero');
+  document.body.appendChild(c);
+  target.style.visibility = 'hidden';
+  const a = c.animate([{left:r1.left+'px', top:r1.top+'px', width:r1.width+'px', height:r1.height+'px'}, {left:r2.left+'px', top:r2.top+'px', width:r2.width+'px', height:r2.height+'px'}], {duration:M.ss.d, easing:M.ss.e, fill:'forwards'});
+  const fin = () => { target.style.visibility = ''; c.remove(); done && done(); };
+  a.onfinish = fin; a.oncancel = fin;
+}
+const NAVFX = {
+  // Vandaag: the steam lines draw themselves upwards
+  today: el => {
+    if (reduced()) return;
+    const steam = el.querySelectorAll('path')[1]; if (!steam) return;
+    const parts = steam.getAttribute('d').split('M').filter(Boolean).map(d => 'M' + d.trim());
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    parts.forEach((d, k) => {
+      const pth = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      pth.setAttribute('d', d); pth.style.strokeDasharray = '6'; pth.style.strokeDashoffset = '6';
+      g.appendChild(pth);
+      pth.animate([{strokeDashoffset:6, opacity:.2},{strokeDashoffset:0, opacity:1}], {duration:M.ss.d, easing:M.ss.e, delay:k*70, fill:'forwards'});
+    });
+    steam.replaceWith(g);
+  },
+  week: el => anim(el, [{transform:'rotate(0)'},{transform:'rotate(-12deg)'},{transform:'rotate(7deg)'},{transform:'rotate(0)'}], 'sd', {fill:'none'}),
+  // Lijstje: each check and its line draw one after the other, once
+  shop: el => {
+    if (reduced()) return;
+    const [lines, checks] = el.querySelectorAll('path'); if (!lines || !checks) return;
+    const L = lines.getAttribute('d').split('M').filter(Boolean).map(d => 'M' + d.trim());
+    const C = checks.getAttribute('d').split('M').filter(Boolean).map(d => 'M' + d.trim());
+    const NS = 'http://www.w3.org/2000/svg', g = document.createElementNS(NS, 'g');
+    L.forEach((d, k) => {
+      const ck = document.createElementNS(NS, 'path'); ck.setAttribute('d', C[k] || ''); ck.style.strokeDasharray = '5'; ck.style.strokeDashoffset = '5';
+      const ln = document.createElementNS(NS, 'path'); ln.setAttribute('d', d); ln.style.strokeDasharray = '11'; ln.style.strokeDashoffset = '11';
+      g.append(ck, ln);
+      const t = {duration:M.sd.d, easing:M.sd.e, fill:'forwards'};
+      ck.animate([{strokeDashoffset:5},{strokeDashoffset:0}], {...t, delay:k*110});
+      ln.animate([{strokeDashoffset:11},{strokeDashoffset:0}], {...t, delay:k*110 + 60});
+    });
+    lines.replaceWith(g); checks.remove();
+  },
+  // Recepten: a recipe card peeks out of the right side of the book; only the part outside the book is visible
+  recipes: el => {
+    if (reduced()) return;
+    const NS = 'http://www.w3.org/2000/svg', mk = (t, at) => { const n = document.createElementNS(NS, t); Object.entries(at).forEach(([k,v]) => n.setAttribute(k, v)); return n; };
+    const id = 'bk' + Math.random().toString(36).slice(2, 7);
+    const cp = mk('clipPath', {id}); cp.append(mk('rect', {x:20.2, y:0, width:10, height:24}));
+    const g = mk('g', {'clip-path':`url(#${id})`});
+    const card = mk('g', {}); card.append(mk('rect', {x:12, y:6, width:7, height:10, rx:1.5}));
+    g.append(card); el.append(cp, g); el.style.overflow = 'visible';
+    card.animate([{transform:'translateX(0)'},{transform:'translateX(8px)', offset:.4},{transform:'translateX(8px)', offset:.62},{transform:'translateX(0)'}], {duration:680, easing:'cubic-bezier(0.2, 0, 0, 1)', fill:'forwards'}).onfinish = () => { cp.remove(); g.remove(); };
+  }
+};
+function goBack() {
+  const fromRecipes = ui.screen === 'detail' && ui.from === 'recipes', id = ui.id;
+  const hero = document.querySelector('#view .ph.hero'), r1 = hero && hero.getBoundingClientRect();
+  ui.screen = null; if (ui.from) ui.tab = ui.from; ui.from = null;
+  if (fromRecipes && hero && !reduced()) {
+    ui.noNavAnim = true; render(); window.scrollTo(0, ui.listY || 0);
+    anim(document.getElementById('view'), [{opacity:0},{opacity:1}], 'ed', {fill:'none'});
+    flyPhoto(hero, r1, document.querySelector(`.card[data-id="${CSS.escape(id)}"] .ph`));
+  } else render();
+}
+function onSwipe(dir) {
+  if (ui.screen === 'detail') { if (dir === 'right') goBack(); return; }
+  if (ui.screen) return;
+  if (ui.tab === 'shop') {
+    const to = dir === 'left' ? 't' : 'r';
+    if (S.view !== to) { S.view = to; save(); render(true); slideIn('.list', dir === 'left' ? 1 : -1); }
+  } else if (ui.tab === 'week') {
+    const v = ui.wk + (dir === 'left' ? 1 : -1);
+    if (v <= 1 && v >= -8) { ui.wk = v; ui.slide = dir === 'left' ? 1 : -1; render(true); }
+  }
+}
+function pop(sel) { document.querySelectorAll(sel).forEach(el => anim(el, [{transform:'scale(.95)'},{transform:'scale(1)'}], 'sf', {fill:'none'})); }
+
+// ---------- chrome
+function header() {
+  const hd = document.getElementById('hd');
+  const titles = {today:'Vandaag', week:'Week', shop:'Lijstje', recipes:'Recepten'};
+  hd.hidden = !ui.screen;
+  if (!ui.screen) { hd.innerHTML = ''; return; }
+  const backLabel = {detail: titles[ui.from] || 'Terug', form: 'Annuleren', import: 'Terug', settings: 'Terug'}[ui.screen];
+  const right = ui.screen==='detail' ? `<button class="ib" data-a="dmenu" aria-label="Meer opties">${ICON.more}</button>`
+    : ui.screen==='form' ? `<button class="btn ghost" data-a="fsave" style="min-height:44px;padding:0 10px">Opslaan</button>` : '<span></span>';
+  const mid = ui.screen==='form' ? `<h1 style="font-size:18px">${ui.F?.id ? 'Recept bewerken' : 'Nieuw recept'}</h1>` : ui.screen==='settings' ? '<h1 style="font-size:18px">Instellingen</h1>' : ui.screen==='import' ? '<h1 style="font-size:18px">Importeren</h1>' : '';
+  hd.innerHTML = `<button class="back" data-a="${ui.screen==='form'?'fcancel':'back'}">${ui.screen==='form'?'':ICON.back}${backLabel}</button>${mid}${right}`;
+}
+function nav() {
+  const tabs = [['today','Vandaag'],['week','Week'],['shop','Lijstje'],['recipes','Recepten']];
+  const act = ui.screen ? (ui.from || ui.tab) : ui.tab;
+  document.getElementById('nav').innerHTML = tabs.map(([k,l]) => `<button data-a="tab" data-v="${k}" ${act===k?'aria-current="page"':''}>${ICON[k==='recipes'?'book':k]}${l}</button>`).join('');
+}
+
+// ---------- recipe body (shared component)
+function notesSec(r) {
+  if (ui.noteEdit === r.id) return `<div class="sec notes"><h3>Aantekeningen</h3><textarea class="in" id="rnote" aria-label="Aantekeningen" style="min-height:120px">${esc(r.notes||'')}</textarea><div class="two" style="margin-top:10px"><button class="btn out" data-a="nedit" data-id="">Annuleren</button><button class="btn" data-a="nsave" data-id="${r.id}">Opslaan</button></div></div>`;
+  if (r.notes) return `<div class="sec notes"><h3>Aantekeningen<button class="lnk" data-a="nedit" data-id="${r.id}">Bewerken</button></h3><p class="ntxt">${esc(r.notes)}</p></div>`;
+  return `<button class="add" data-a="nedit" data-id="${r.id}">+ Aantekening</button>`;
+}
+function body(r, planned) {
+  const p = planned ? plannedOn(r.id)[0] : null;
+  return `<div class="rb">
+  ${p ? `<span class="chip planned">Gepland op ${DN[dow(p)]} ${p.getDate()} ${MN[p.getMonth()]}</span>` : ''}
+  <div><h2 class="t">${esc(r.title)}</h2>
+  <div class="stars" role="group" aria-label="Beoordeling">${[1,2,3,4,5].map(n => `<button class="${n<=r.rating?'on':''}" data-a="rate" data-id="${r.id}" data-v="${n}" aria-label="${n} ${n>1?'sterren':'ster'}" aria-pressed="${n<=r.rating}">★</button>`).join('')}</div></div>
+  <div class="times" role="group" aria-label="Toon stappen">${[['prep','Voorbereiding',r.prep],['kook','Koken',r.cook],['all','Totaal',total(r)]].map(([k,l,v]) => `<button data-a="tf" data-v="${k}" aria-pressed="${ui.tf===k}"><span>${l}</span><b>${v} min</b></button>`).join('')}</div>
+  ${r.tags.length ? `<div class="tags">${r.tags.map(t => `<span class="chip">${esc(t)}</span>`).join('')}</div>` : ''}
+  ${r.desc ? `<p style="margin:0;color:var(--mute)">${esc(r.desc)}</p>` : ''}
+  ${ui.tf === 'all' ? `<div class="sec"><h3>Ingrediënten${!ctxDay() ? `<small>${S.settings.persons} ${S.settings.persons===1?'persoon':'personen'}</small>` : `<span class="pers"><button data-a="pers" data-v="-1" aria-label="Minder personen" ${persons()<=1?'disabled':''}>−</button><b>${persons()} ${persons()===1?'persoon':'personen'}</b><button data-a="pers" data-v="1" aria-label="Meer personen">+</button></span>`}</h3>${r.ings.map(i => `<div class="ing"><span>${esc(fmtQ(scaleQ(i.q,r,persons())))} ${esc(i.u)}</span>${esc(i.n)}${i.q===''?', naar smaak':''}</div>`).join('')}</div>` : ''}
+  ${r.prepS.length && ui.tf !== 'kook' ? `<div class="sec"><h3>Voorbereiding</h3><ol class="steps">${r.prepS.map(s => `<li>${esc(s)}</li>`).join('')}</ol></div>` : ''}
+  ${ui.tf !== 'prep' ? `<div class="sec"><h3>Koken</h3><ol class="steps">${r.cookS.map(s => `<li>${esc(s)}</li>`).join('')}</ol></div>` : ''}
+  ${ui.tf !== 'prep' ? notesSec(r) : ''}
+  ${r.src ? `<a href="${esc(r.src)}" target="_blank" rel="noopener" style="color:var(--mute)">Bron: ${esc(r.src.replace(/^https?:\/\/(www\.)?/,''))}</a>` : ''}
+  </div>`;
+}
+
+// ---------- views
+function vToday() {
+  if (!S.recipes.length) return `<div class="empty"><div class="ph" style="width:84px;height:84px;align-self:center;background:var(--soft)"></div><h2>Nog geen recepten</h2><button class="btn acc" data-a="new">Recept toevoegen</button><button class="btn out" data-a="stdweek">Kookdagen instellen</button></div>`;
+  const t = today(), wk = wkOf(t), p = ensure(wk), d = p.days[dow(t)], r = d.on && R(d.rid);
+  ui.ctx = r ? {wk, i:dow(t)} : null;
+  if (r) return `${ph(r,'hero')}${body(r)}<div class="cookbar"><button class="btn acc" data-a="cook" data-id="${r.id}">Kookmodus</button></div><div style="height:72px"></div>`;
+  let nx = null;
+  for (let k=1; k<14 && !nx; k++) { const dd = addD(t,k), w = wkOf(dd); const pl = S.plans[w]; const x = pl && pl.days[dow(dd)]; if (x && x.on && R(x.rid)) nx = {dd, r:R(x.rid), wk:w, i:dow(dd)}; }
+  return `<div class="empty">
+   <h2 style="margin-bottom:0">Vandaag geen kookdag</h2>
+   <p style="text-align:center;color:var(--mute);margin:0 0 12px">${DL[dow(t)][0].toUpperCase()+DL[dow(t)].slice(1)} ${t.getDate()} ${MF[t.getMonth()]}</p>
+   ${nx ? `<p class="lbl">Volgende kookdag</p><button class="next" data-a="open" data-id="${nx.r.id}" data-wk="${nx.wk}" data-i="${nx.i}" data-from="today">${ph(nx.r)}<span style="display:flex;flex-direction:column"><small>${DL[dow(nx.dd)]} ${short(nx.dd)}</small><b style="font-size:17px">${esc(nx.r.title)}</b><small>${total(nx.r)} min</small></span></button>` : ''}
+   <button class="btn acc" data-a="cooktoday" style="margin-top:18px">Vandaag toch koken</button></div>`;
+}
+
+function vWeek() {
+  const t = today(), cur = wkOf(t), wk = shift(cur, ui.wk);
+  const canNext = ui.wk < 1, nextLocked = ui.wk===1 && !nextVisible();
+  const label = ui.wk===0 ? 'Deze week' : ui.wk===1 ? 'Volgende week' : ui.wk===-1 ? 'Vorige week' : `${-ui.wk} weken geleden`;
+  let rows;
+  if (nextLocked) {
+    rows = DN.map((n,i) => { const dd = addD(parse(wk),i); return `<div class="day"><div class="dt">${n}<b>${dd.getDate()}</b></div><div class="blk skel"></div></div>`; }).join('') +
+      `<div class="lock"><span>Gepland op vrijdag ${short(addD(parse(cur),4))}</span></div>`;
+  } else if (!S.plans[wk] && ui.wk < 0) {
+    rows = `<div class="empty" style="min-height:300px"><h2 style="font-size:20px">Geen planning</h2></div>`;
+  } else {
+    const p = S.recipes.length ? ensure(wk) : {days:DN.map(() => ({on:false}))};
+    rows = p.days.map((d,i) => {
+      const dd = addD(parse(wk), i), past = dd < t, isT = dk(dd)===dk(t), r = d.on && R(d.rid);
+      const cls = `day${past?' past':''}${isT?' today':''}`;
+      const dis = past ? 'disabled' : '';
+      const ico = r && r.icon && FOOD[r.icon] ? `<span class="wi">${foodSvg(r.icon)}</span>` : '';
+      const blk = r ? `<div class="bw" style="background:${tint(r)}"><button class="blk" data-a="day" data-wk="${wk}" data-i="${i}" ${past?'disabled':'data-drag="1"'} aria-label="${DL[i]} ${dd.getDate()}: ${esc(r.title)}">${ico}<span class="bt"><b>${esc(r.title)}</b><i>${total(r)} min${persTag(d)}</i></span></button>${past ? '' : `<button class="re" data-a="reroll" data-wk="${wk}" data-i="${i}" aria-label="Ander recept voor ${DL[i]}" ${S.recipes.length<2?'disabled':''}>${ICON.reroll}</button>`}</div>`
+        : `<button class="blk off" data-a="day" data-wk="${wk}" data-i="${i}" ${dis} aria-label="${DL[i]} ${dd.getDate()}: geen kookdag">Geen kookdag</button>`;
+      return `<div class="${cls}" data-day="${i}" data-wk="${wk}" ${past?'':'data-drop="1"'}><div class="dt">${DN[i]}<b>${dd.getDate()}</b></div>${blk}</div>`;
+    }).join('');
+  }
+  return `<div class="wknav"><button class="ib" data-a="wk" data-v="-1" aria-label="Vorige week" ${ui.wk<=-8?'disabled':''}>${ICON.prev}</button><div><b>${label}</b><span>${range(wk)}</span></div><button class="ib" data-a="wk" data-v="1" aria-label="Volgende week" ${canNext && !(ui.wk===0 && false)?'':'disabled style="opacity:.3"'}>${ICON.next}</button></div><div class="days">${rows}</div><div class="pad"><button class="add" style="width:100%" data-a="stdweek">Standaardweek</button></div>`;
+}
+
+function shopGroups(wk) {
+  const p = S.plans[wk]; if (!p) return [];
+  return p.days.map((d,i) => ({d, i, r: d.on && R(d.rid)})).filter(x => x.r).map(x => ({
+    key: `${wk}`, day: x.i, date: addD(parse(wk), x.i), r: x.r, n: dayPers(x.d), d: x.d,
+    items: x.r.ings.map((g,j) => ({g, j, ck:`${x.i}|${x.r.id}|${j}`})).filter(o => !inPantry(o.g.n))
+  }));
+}
+function isChecked(wk, ck) { return !!(S.checks[wk] && S.checks[wk][ck]); }
+function vShop() {
+  if (!S.recipes.length) return vToday();
+  const t = today(), lw = listWeek(); ensure(lw);
+  const cur = wkOf(t);
+  const sundayNow = lw !== cur;
+  const groups = shopGroups(lw);
+  const todayG = sundayNow ? shopGroups(cur).filter(g => g.day === 6) : [];
+  const pantry = new Set();
+  [...groups, ...todayG].forEach(g => g.r.ings.forEach(i => { if (inPantry(i.n)) pantry.add(i.n.toLowerCase()); }));
+  const rowH = (wk, it, r, n) => { const on = isChecked(wk, it.ck); return `<label class="row ${on?'done':''}"><input type="checkbox" data-a="ck" data-wk="${wk}" data-ck="${it.ck}" ${on?'checked':''}><span>${esc(fmtQ(scaleQ(it.g.q,r,n)))} ${esc(it.g.u)} ${esc(it.g.n)}</span></label>`; };
+  let html = '';
+  if (todayG.length) { const g = todayG[0]; html += `<section class="grp now"><h3><span class="dot" style="background:${tint(g.r)}"></span><span class="gt">Vandaag · ${esc(g.r.title)}</span>${gStep(cur,g)}</h3>${g.items.map(it => rowH(cur,it,g.r,g.n)).join('')}</section>`; }
+  if (!groups.length) html += `<div class="empty" style="min-height:260px"><h2 style="font-size:20px">Geen kookdagen deze week</h2></div>`;
+  if (S.view === 'r') {
+    html += groups.map(g => {
+      const all = g.items.length && g.items.every(it => isChecked(lw, it.ck));
+      const k = `${lw}|${g.day}`;
+      const title = `${DN[g.day][0].toUpperCase()+DN[g.day][1]} ${g.date.getDate()} · ${esc(g.r.title)}`;
+      if (all && !ui.open[k]) return `<button class="coll" data-a="exp" data-k="${k}" aria-expanded="false"><span class="ck">${ICON.check}</span><span style="flex:1">${title}</span><span style="font-size:14px">${g.n} pers.</span><span aria-hidden="true">⌄</span></button>`;
+      return `<section class="grp"><h3>${all?`<span class="ck">${ICON.check}</span>`:`<span class="dot" style="background:${tint(g.r)}"></span>`}<span class="gt" ${all?`data-a="exp" data-k="${k}" style="cursor:pointer"`:''}>${title}</span>${gStep(lw,g)}</h3>${g.items.map(it => rowH(lw,it,g.r,g.n)).join('')}</section>`;
+    }).join('');
+  } else {
+    const agg = {};
+    groups.forEach(g => g.items.forEach(it => {
+      const key = it.g.n.trim().toLowerCase();
+      const a = agg[key] || (agg[key] = {key, n:it.g.n, qs:{}, cks:[], recs:new Set(), parts:[]});
+      const sq = scaleQ(it.g.q, g.r, g.n); if (sq !== '') a.qs[it.g.u] = (a.qs[it.g.u] || 0) + sq;
+      a.cks.push(it.ck); a.recs.add(g.r.id);
+      a.parts.push({ck:it.ck, q:sq, u:it.g.u, r:g.r, label:`${DN[g.day][0].toUpperCase()+DN[g.day][1]} ${g.date.getDate()} · ${g.r.title}`});
+    }));
+    const items = Object.values(agg).sort((a,b) => a.n.localeCompare(b.n, 'nl'));
+    html += `<section class="grp">${items.map(a => {
+      const done = a.cks.filter(c => isChecked(lw,c)).length, on = done === a.cks.length, some = done > 0 && !on;
+      const multi = a.parts.length > 1, k = 'sum|' + a.key, open = multi && ui.open[k];
+      const main = `<label class="row ${on?'done':''}" style="border-bottom:0;flex:1"><input type="checkbox" data-a="cksum" data-wk="${lw}" data-cks="${esc(a.cks.join(','))}" ${on?'checked':''} ${some?'data-ind="1"':''}><span>${esc(amt(a))}${esc(a.n)}</span></label>`;
+      const tog = multi ? `<button class="rtog" data-a="exp" data-k="${esc(k)}" aria-expanded="${!!open}">${a.parts.length} recepten<span aria-hidden="true">${open?'⌃':'⌄'}</span></button>` : '';
+      const subs = open ? `<div class="subs">${a.parts.map(pt => { const c = isChecked(lw, pt.ck); return `<label class="row sub ${c?'done':''}"><input type="checkbox" data-a="ck" data-wk="${lw}" data-ck="${pt.ck}" ${c?'checked':''}><span>${esc(pt.label)}</span><small>${pt.q!==''?esc(fmtQ(pt.q))+' ':''}${esc(pt.u)}</small></label>`; }).join('')}</div>` : '';
+      return `<div class="srow"><div style="display:flex;align-items:center;gap:8px">${main}${tog}</div>${subs}</div>`;
+    }).join('')}</section>`;
+  }
+  const extra = S.extra[lw] || [];
+  if (extra.length) html = `<section class="grp"><h3><span class="dot" style="background:var(--ink)"></span><span class="gt">Uit je voorraad</span></h3>${extra.map(n => { const on = isChecked(lw, 'x|'+n); return `<div class="xrow"><label class="row ${on?'done':''}" style="flex:1;border-bottom:0"><input type="checkbox" data-a="ck" data-wk="${lw}" data-ck="${esc('x|'+n)}" ${on?'checked':''}><span>${esc(n)}</span></label><button class="ib" data-a="xrm" data-wk="${lw}" data-v="${esc(n)}" aria-label="${esc(n)} van lijst halen">×</button></div>`; }).join('')}</section>` + html;
+  const pall = [...new Set([...pantry, ...S.settings.pantry.map(x => x.toLowerCase())])].filter(n => !extra.includes(n));
+  if (pall.length || ui.open.pantry) html += `<div class="pwrap"><button class="pantry" data-a="pantry" aria-expanded="${!!ui.open.pantry}"><span>Uit je voorraad (${pall.length})</span><span aria-hidden="true">${ui.open.pantry?'⌃':'⌄'}</span></button>${ui.open.pantry ? `<div class="pchips2">${pall.map(n => `<button data-a="xadd" data-wk="${lw}" data-v="${esc(n)}">+ ${esc(n)}</button>`).join('')}<button data-a="pmanage" class="pman">Beheren</button></div>` : ''}</div>`;
+  return `<div class="pad" style="display:flex;flex-direction:column;gap:10px"><span style="color:var(--mute);font-size:14px">${range(lw)}</span>
+   <div class="seg" role="group" aria-label="Weergave"><button data-a="view" data-v="r" aria-pressed="${S.view==='r'}">Per recept</button><button data-a="view" data-v="t" aria-pressed="${S.view==='t'}">Alles opgeteld</button></div></div>
+   <div class="list">${html}</div>`;
+}
+
+function vRecipes() {
+  if (!S.recipes.length) return `<div class="empty"><h2>Nog geen recepten</h2><button class="btn acc" data-a="new">Recept toevoegen</button></div>`;
+  const lb = S.settings.lastBackup, ds = S.settings.dismissed, day = 864e5, n = now().getTime();
+  const own = S.recipes.filter(r => !DUMMY.some(d => d.id === r.id)), firstOwn = Math.min(...own.map(r => r.created || n));
+  const stale = own.length >= 3 && (lb ? n - lb > 30*day : n - firstOwn > 30*day), dismissedRecently = ds && n - ds < 30*day;
+  const days = lb ? Math.floor((n - lb)/day) : null;
+  const banner = stale && !dismissedRecently ? `<div class="banner" role="status"><b>${days===null ? 'Nog geen back-up gemaakt' : `Laatste back-up ${days} dagen geleden`}</b><button class="btn" data-a="backup">Exporteren</button><button class="ib" data-a="dismiss" aria-label="Sluiten">×</button></div>` : '';
+  const tags = {};
+  S.recipes.forEach(r => (r.tags.length ? r.tags : ['Overig']).forEach(t => (tags[t] ||= []).push(r)));
+  const order = Object.keys(tags).sort((a,b) => a==='Overig' ? 1 : b==='Overig' ? -1 : a.localeCompare(b,'nl'));
+  ui.filter = ui.filter.filter(t => tags[t]);
+  const fl = `<div class="frow"><div class="filters" role="group" aria-label="Filter op tag"><button data-a="filt" data-v="" aria-pressed="${!ui.filter.length}">Alles</button>${order.map(t => `<button data-a="filt" data-v="${esc(t)}" aria-pressed="${ui.filter.includes(t)}">${esc(t)}</button>`).join('')}</div></div>`;
+  const sb = `<div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="rq" type="search" aria-label="Zoek recept" placeholder="Zoeken" value="${esc(ui.q)}" autocomplete="off"><button class="ib" data-a="qclear" aria-label="Zoekveld wissen" ${ui.q?'':'hidden'}>×</button></div>`;
+  return banner + sb + fl + `<div id="rres">${recipeResults()}</div><div class="pad" style="padding-top:28px"><button class="add" style="width:100%" data-a="rmore">Instellingen</button></div><button class="fab" data-a="new" aria-label="Nieuw recept">${ICON.plus}</button>`;
+}
+function weekTag(id) {
+  const cur = wkOf(today()), nxt = shift(cur, 1);
+  const inWk = wk => S.plans[wk] && S.plans[wk].days.some(d => d.on && d.rid === id);
+  return inWk(cur) ? 'Deze week' : inWk(nxt) ? 'Volgende week' : '';
+}
+function recipeResults() {
+  const card = r => { const t = weekTag(r.id); return `<button class="card" data-a="open" data-id="${r.id}" data-from="recipes"><span class="cimg">${ph(r)}${t ? `<span class="wtag${t==='Deze week'?' now':''}">${t}</span>` : ''}</span><b>${esc(r.title)}</b><span>${total(r)} min · ${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</span></button>`; };
+  const q = ui.q.trim().toLowerCase();
+  const tagOk = r => !ui.filter.length || (r.tags.length ? r.tags : ['Overig']).some(t => ui.filter.includes(t));
+  if (q || ui.filter.length) {
+    const list = S.recipes.filter(r => tagOk(r) && r.title.toLowerCase().includes(q));
+    if (!list.length) return `<div class="empty" style="min-height:280px"><h2 style="font-size:20px">Geen recepten gevonden</h2></div>`;
+    return `<section class="tg"><div class="grid">${list.map(card).join('')}</div></section>`;
+  }
+  const tags = {};
+  S.recipes.forEach(r => (r.tags.length ? r.tags : ['Overig']).forEach(t => (tags[t] ||= []).push(r)));
+  const order = Object.keys(tags).sort((a,b) => a==='Overig' ? 1 : b==='Overig' ? -1 : a.localeCompare(b,'nl'));
+  return order.map(t => `<section class="tg"><h2>${esc(t)}</h2><div class="grid">${tags[t].map(card).join('')}</div></section>`).join('');
+}
+
+function vDetail() {
+  const r = R(ui.id); if (!r) { ui.screen = null; return views(); }
+  return `${ph(r,'hero')}${body(r, true)}`;
+}
+
+// ---------- form
+const blank = () => ({id:null,title:'',desc:'',tags:[],icon:'',serv:2,prep:'',cook:'',ings:[I('','g','')],prepS:[''],cookS:[''],src:'',photo:'',imported:false});
+const toF = r => ({id:r.id,title:r.title,desc:r.desc,tags:r.tags.slice(),icon:r.icon||'',serv:r.serv,prep:r.prep,cook:r.cook,ings:r.ings.map(i => ({...i})),prepS:r.prepS.slice(),cookS:r.cookS.slice(),src:r.src,photo:r.photo||'',imported:false});
+function vForm() {
+  const F = ui.F, E = ui.errs;
+  const unitSel = (u,j) => `<select class="in u" aria-label="Eenheid" data-f="iu" data-j="${j}">${UNITS.map(x => `<option ${x===u?'selected':''} value="${x}">${x||'–'}</option>`).join('')}</select>`;
+  const stepList = (key, arr) => arr.map((s,j) => `<div class="irow"><span class="n">${j+1}</span><input class="in" id="${key}-${j}" aria-label="Stap ${j+1}" data-f="${key}" data-j="${j}" value="${esc(s)}"><button class="x" data-a="frm" data-k="${key}" data-j="${j}" aria-label="Stap verwijderen">×</button></div>`).join('');
+  return `<form class="f" id="rf" novalidate>
+   ${F.imported ? '<span class="chip" style="align-self:flex-start">Geïmporteerd</span>' : ''}
+   <div class="fl"><span class="lb">Foto</span>${F.photo || F.icon ? ph({photo:F.photo, icon:F.icon, tint:F.tint ?? S.recipes.length, title:F.title}, 'photo') : '<div class="ph photo">Geen foto</div>'}
+   <div class="two" style="grid-template-columns:repeat(${F.photo?3:2},minmax(0,1fr))"><label class="btn out" for="fphoto" style="cursor:pointer">Foto</label><button type="button" class="btn out" data-a="ficon">Icoon</button>${F.photo?'<button type="button" class="btn out" data-a="fnophoto">Wis foto</button>':''}</div><input type="file" id="fphoto" accept="image/*" hidden></div>
+   <div class="fl"><label for="ftitle">Titel</label><input class="in ${E.title?'bad':''}" id="ftitle" data-f="title" value="${esc(F.title)}">${E.title?'<span class="err">Verplicht</span>':''}</div>
+   <div class="fl"><label for="fdesc">Beschrijving</label><textarea class="in" id="fdesc" data-f="desc">${esc(F.desc)}</textarea></div>
+   <div class="fl"><span class="lb">Tags</span><div class="filters" style="padding:0;flex-wrap:wrap;overflow:visible" role="group" aria-label="Tags">${[...new Set([...S.recipes.flatMap(r => r.tags), ...F.tags])].sort((a,b) => a.localeCompare(b,'nl')).map(t => `<button type="button" data-a="ftag" data-v="${esc(t)}" aria-pressed="${F.tags.includes(t)}">${esc(t)}</button>`).join('')}</div>
+   <div class="irow"><input class="in" id="fnewtag" aria-label="Nieuwe tag" placeholder="Nieuwe tag"><button type="button" class="btn out" data-a="faddtag" style="min-height:50px">Toevoegen</button></div></div>
+   <div class="step"><span class="lb" style="font-weight:700">Porties</span><div class="ctl"><button type="button" class="sq" data-a="fserv" data-v="-1" aria-label="Minder porties">−</button><b>${F.serv}</b><button type="button" class="sq" data-a="fserv" data-v="1" aria-label="Meer porties">+</button></div></div>
+   <div class="two"><div class="fl"><label for="fprep">Voorbereiding (min)</label><input class="in" id="fprep" inputmode="numeric" data-f="prep" value="${esc(F.prep)}"></div><div class="fl"><label for="fcook">Koken (min)</label><input class="in" id="fcook" inputmode="numeric" data-f="cook" value="${esc(F.cook)}"></div></div>
+   <div class="fl"><span class="lb">Ingrediënten</span>${F.ings.map((i,j) => `<div class="irow"><input class="in q" id="iq-${j}" aria-label="Hoeveelheid" inputmode="decimal" data-f="iq" data-j="${j}" value="${esc(fmtQ(i.q))}">${unitSel(i.u,j)}<input class="in ${E.ings&&!i.n?'bad':''}" id="in-${j}" aria-label="Naam" data-f="in" data-j="${j}" value="${esc(i.n)}"><button type="button" class="x" data-a="frm" data-k="ings" data-j="${j}" aria-label="Ingrediënt verwijderen">×</button></div>`).join('')}${E.ings?'<span class="err">Minstens één ingrediënt</span>':''}<button type="button" class="add" data-a="fadd" data-k="ings">+ Ingrediënt</button></div>
+   <div class="fl"><span class="lb">Stappen voorbereiding</span>${stepList('prepS',F.prepS)}<button type="button" class="add" data-a="fadd" data-k="prepS">+ Stap</button></div>
+   <div class="fl"><span class="lb">Stappen koken</span>${stepList('cookS',F.cookS)}${E.cookS?'<span class="err">Minstens één stap</span>':''}<button type="button" class="add" data-a="fadd" data-k="cookS">+ Stap</button></div>
+   <div class="fl"><label for="fsrc">Bron-link</label><input class="in" id="fsrc" data-f="src" value="${esc(F.src)}" placeholder="https://"></div>
+   <button type="submit" class="btn acc">Opslaan</button>
+  </form>`;
+}
+
+const apiKey = () => { try { return localStorage.getItem('recepten-apikey') || ''; } catch(e) { return ''; } };
+async function claudeParse(link, text, key) {
+  const prompt = `Zet deze recepttekst om naar JSON. Antwoord met alleen JSON, zonder uitleg, in dit formaat:
+{"title":"","desc":"","serv":2,"prep":0,"cook":0,"tags":[],"ings":[{"q":200,"u":"g","n":"ui"}],"prepS":[""],"cookS":[""]}
+Regels: Nederlands. "q" is een getal of "" bij naar smaak. "u" is een van: ${UNITS.filter(Boolean).join(', ')} of "". "prep" en "cook" in minuten (schat als het er niet staat). "prepS" zijn stappen voor snijden en klaarzetten, "cookS" de kookstappen. "tags" kort, maximaal 3, kies bij voorkeur uit: ${[...new Set(S.recipes.flatMap(r => r.tags))].join(', ')}.
+Als de tekst geen recept is, antwoord {"error":"geen recept"}.
+
+Tekst:
+${text}`;
+  const res = await fetch('https://api.anthropic.com/v1/messages', {method:'POST', headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+    body: JSON.stringify({model:'claude-haiku-5-5', max_tokens:2000, messages:[{role:'user', content:prompt}]})});
+  if (!res.ok) throw new Error(res.status === 401 ? 'sleutel' : 'http');
+  const data = await res.json();
+  const raw = (data.content || []).map(c => c.text || '').join('').replace(/^```(json)?|```$/gm, '').trim();
+  const j = JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1));
+  if (j.error) throw new Error('geen');
+  const F = blank();
+  Object.assign(F, {title:j.title||'', desc:j.desc||'', serv:+j.serv||2, prep:j.prep||'', cook:j.cook||'', tags:Array.isArray(j.tags)?j.tags.slice(0,3):[], src:link, imported:true});
+  F.ings = (j.ings||[]).map(i => I(i.q === '' || i.q == null || isNaN(+i.q) ? '' : +i.q, UNITS.includes(i.u) ? i.u : '', String(i.n||''))).filter(i => i.n);
+  F.prepS = (j.prepS||[]).filter(Boolean); F.cookS = (j.cookS||[]).filter(Boolean);
+  if (!F.ings.length) F.ings = [I('','g','')]; if (!F.prepS.length) F.prepS = ['']; if (!F.cookS.length) F.cookS = [''];
+  return F;
+}
+function vImport() {
+  return `<form class="f" id="imf" novalidate>
+   <div class="fl"><label for="ilink">Link</label><input class="in" id="ilink" placeholder="instagram.com/p/…"></div>
+   <div class="fl"><label for="itext">Tekst van het recept</label><textarea class="in" id="itext" style="min-height:260px" placeholder="Plak hier de caption of beschrijving"></textarea></div>
+   ${apiKey() ? '' : `<div class="fl"><label for="apikey">Claude API-sleutel</label><input class="in" type="password" id="apikey" autocomplete="off" placeholder="sk-ant-…"></div>`}
+   <button type="submit" class="btn acc" id="iconv" disabled>Omzetten</button>
+   <button type="button" class="btn ghost" data-a="newblank">Zelf invullen</button>
+  </form>`;
+}
+
+
+function views() {
+  if (ui.screen === 'detail') return vDetail();
+  if (ui.screen === 'form') return vForm();
+  if (ui.screen === 'import') return vImport();
+  return {today:vToday, week:vWeek, shop:vShop, recipes:vRecipes}[ui.tab]();
+}
+function render(keepScroll) {
+  autoPlan();
+  if (!ui.screen && S.recipes.length && nextVisible()) { const nw = shift(wkOf(today()), 1); if (S.plans[nw] && !S.seen[nw]) { S.seen[nw] = 1; save(); setTimeout(() => snack('Volgende week staat klaar', false, {l:'Bekijken', a:'gonext'}), 450); } }
+  const y = window.scrollY;
+  header(); nav();
+  const view = document.getElementById('view');
+  view.innerHTML = views();
+  document.querySelectorAll('input[data-ind]').forEach(i => { i.indeterminate = true; });
+  window.scrollTo(0, keepScroll ? y : 0);
+  const cur = ui.screen ? 'screen:' + ui.screen : 'tab:' + ui.tab;
+  view.toggleAttribute('data-sw', ui.screen === 'detail' || (!ui.screen && (ui.tab === 'shop' || ui.tab === 'week')));
+  if (ui.noNavAnim) ui.noNavAnim = false;
+  else if (!keepScroll && lastView && cur !== lastView) {
+    const wasScreen = lastView.startsWith('screen:'), isScreen = !!ui.screen;
+    if (isScreen && !wasScreen) anim(view, [{opacity:0, transform:'translateX(28px)'},{opacity:1, transform:'none'}], 'sd', {fill:'none'});
+    else if (!isScreen && wasScreen) anim(view, [{opacity:0, transform:'translateX(-28px)'},{opacity:1, transform:'none'}], 'sd', {fill:'none'});
+    else anim(view, [{opacity:0, transform:'scale(.985)'},{opacity:1, transform:'none'}], 'ed', {fill:'none'});
+  }
+  if (ui.slide) { const d = view.querySelector('.days'); anim(d, [{opacity:0, transform:`translateX(${ui.slide*32}px)`},{opacity:1, transform:'none'}], 'sd', {fill:'none'}); ui.slide = 0; }
+  lastView = cur;
+}
+
+// ---------- overlays
+const ov = document.getElementById('ov');
+const close = () => {
+  const els = [...ov.querySelectorAll('.scrim,.sheet,.modal,#cook')];
+  if (!els.length || reduced()) { setOv(''); return; }
+  const tok = ++closeTok;
+  els.forEach(el => {
+    const base = el.classList.contains('sheet') ? 'translateX(-50%) ' : el.classList.contains('modal') ? 'translate(-50%,-50%) ' : '';
+    const to = el.classList.contains('sheet') ? 'translateY(100%)' : el.classList.contains('modal') ? 'scale(.96)' : el.id === 'cook' ? 'translateY(24px)' : 'none';
+    el.style.pointerEvents = 'none';
+    el.animate([{opacity: el.classList.contains('sheet') ? 1 : getComputedStyle(el).opacity, transform: getComputedStyle(el).transform === 'none' ? (base || 'none') : getComputedStyle(el).transform}, {opacity: el.classList.contains('sheet') ? 1 : 0, transform: (base + to).trim()}], {duration: 200, easing: EXIT, fill: 'forwards'});
+  });
+  setTimeout(() => { if (tok === closeTok) ov.innerHTML = ''; }, 200);
+};
+function sheet(html) { closeTok++, ov.innerHTML = `<div class="scrim" data-a="close"></div><section class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>${html}</section>`; const sh = ov.querySelector('.sheet'); swipeDown(sh, close, 'translateX(-50%)'); enterOv(); sh.querySelector('button,a')?.focus(); }
+function modal(title, text, acts) {
+  requestAnimationFrame(enterOv);
+  if (acts.startsWith('<div class="icg"')) { closeTok++, ov.innerHTML = `<div class="scrim" data-a="close"></div><section class="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><h2 id="mt">${title}</h2>${acts}<button class="btn ghost" data-a="close">Annuleren</button></section>`; ov.querySelector('.modal button')?.focus(); return; } closeTok++, ov.innerHTML = `<div class="scrim" data-a="close"></div><section class="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><h2 id="mt">${title}</h2>${text?`<p>${text}</p>`:''}<div class="acts">${acts}</div></section>`; ov.querySelector('.modal button')?.focus(); }
+let snackT;
+function swipeDown(el, done, base) {
+  let y0 = null, dy = 0, moved = false;
+  el.style.touchAction = 'none';
+  el.addEventListener('pointerdown', e => { y0 = e.clientY; dy = 0; moved = false; el.style.transition = 'none'; });
+  el.addEventListener('pointermove', e => { if (y0 === null) return; dy = Math.max(0, e.clientY - y0); if (dy > 8) { moved = true; el.style.transform = `${base} translateY(${dy}px)`; el.style.opacity = String(Math.max(.3, 1 - dy/220)); } });
+  const end = () => {
+    if (y0 === null) return; y0 = null;
+    el.style.transition = 'transform .18s, opacity .18s';
+    if (dy > 50) { el.style.transform = `${base} translateY(160%)`; el.style.opacity = '0'; setTimeout(done, 170); }
+    else { el.style.transform = base; el.style.opacity = '1'; }
+    if (moved) { suppressClick = true; setTimeout(() => { suppressClick = false; }, 60); }
+  };
+  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+}
+function snack(text, undoable, act) {
+  document.getElementById('snack')?.remove();
+  const el = document.createElement('div'); el.id = 'snack'; el.setAttribute('role','status');
+  el.innerHTML = `<span>${esc(text)}</span>${undoable ? '<button data-a="undo">Ongedaan maken</button>' : act ? `<button data-a="${act.a}">${esc(act.l)}</button>` : ''}`;
+  document.body.appendChild(el); clearTimeout(snackT);
+  anim(el, [{opacity:0, transform:'translateX(-50%) translateY(24px)'},{opacity:1, transform:'translateX(-50%) translateY(0)'}], 'sf', {fill:'none'});
+  snackT = setTimeout(() => { ui.undo = null; if (reduced() || !el.animate) { el.remove(); return; } el.animate([{opacity:1},{opacity:0, transform:'translateX(-50%) translateY(24px)'}], {duration:200, easing:EXIT, fill:'forwards'}).onfinish = () => el.remove(); }, 6000);
+  swipeDown(el, () => { clearTimeout(snackT); el.remove(); ui.undo = null; }, 'translateX(-50%)');
+}
+
+function sheetSet(html) { const sh = ov.querySelector('.sheet'); if (sh) sh.innerHTML = '<div class="grab"></div>' + html; else sheet(html); }
+function stdSheet(update) {
+  const st = S.settings;
+  const html = `<h2 style="font-size:21px;margin:4px 0 16px">Standaardweek</h2>
+   <div class="days7" role="group" aria-label="Vaste kookdagen">${DN.map((d,i) => `<button data-a="sday" data-i="${i}" aria-pressed="${!!st.days[i]}">${d}</button>`).join('')}</div>
+   <div class="step" style="margin:20px 0 8px"><b style="font-size:17px">Personen</b><div class="ctl"><button class="sq" data-a="spers" data-v="-1" aria-label="Minder personen" ${st.persons<=1?'disabled':''}>−</button><b>${st.persons}</b><button class="sq" data-a="spers" data-v="1" aria-label="Meer personen">+</button></div></div>
+   <button class="btn" data-a="close" style="margin-top:12px">Klaar</button>`;
+  update ? sheetSet(html) : sheet(html);
+}
+function pantrySheet(update) {
+  const html = `<h2 style="font-size:21px;margin:4px 0 16px">Basisvoorraad</h2>
+   <div class="pchips">${S.settings.pantry.map((p,i) => `<span>${esc(p)}<button data-a="prm" data-i="${i}" aria-label="${esc(p)} verwijderen">×</button></span>`).join('')}</div>
+   <form class="irow" id="pf" style="margin-top:14px"><input class="in" id="padd" aria-label="Ingrediënt toevoegen" placeholder="Ingrediënt" autocomplete="off"><button class="btn out" style="min-height:50px">Toevoegen</button></form>
+   <button class="btn" data-a="close" style="margin-top:16px">Klaar</button>`;
+  update ? sheetSet(html) : sheet(html);
+}
+function moreSheet() {
+  const st = S.settings;
+  sheet(`<div class="sh-hd" style="justify-content:space-between"><b style="font-size:18px">Back-up</b><small>${st.lastBackup ? 'Laatste: ' + short(new Date(st.lastBackup)) : 'Nog nooit'}</small></div>
+   <button class="opt" data-a="backup">Back-up opslaan</button>
+   <button class="opt" data-a="restore">Back-up terugzetten</button>
+   ${apiKey() ? '<button class="opt" data-a="keyclear">Claude API-sleutel wissen</button>' : ''}
+   <button class="opt" data-a="reset">Voorbeeldrecepten terugzetten</button>
+   <button class="opt red" data-a="wipe">Alle recepten wissen</button>
+   <button class="btn out" data-a="close" style="margin-top:8px">Sluiten</button>`);
+}
+function daySheet(wk, i) {
+  const d = S.plans[wk].days[i], dd = addD(parse(wk), i), r = d.on && R(d.rid);
+  const when = `${DL[i][0].toUpperCase()+DL[i].slice(1)} ${dd.getDate()} ${MF[dd.getMonth()]}`;
+  if (r) sheet(`<div class="sh-hd">${ph(r)}<div style="display:flex;flex-direction:column"><small>${when}</small><b style="font-size:18px">${esc(r.title)}</b></div></div>
+   <button class="opt" data-a="open" data-id="${r.id}" data-wk="${wk}" data-i="${i}" data-from="week">Bekijk recept</button>
+   <button class="opt" data-a="reroll" data-wk="${wk}" data-i="${i}" ${S.recipes.length<2?'disabled style="opacity:.35"':''}>Ander recept</button>
+   <button class="opt" data-a="toggle" data-wk="${wk}" data-i="${i}">Geen kookdag</button>
+   <button class="btn out" data-a="close" style="margin-top:10px">Annuleren</button>`);
+  else sheet(`<div class="sh-hd"><div style="display:flex;flex-direction:column"><small>${when}</small><b style="font-size:18px">Geen kookdag</b></div></div>
+   <button class="opt" data-a="toggle" data-wk="${wk}" data-i="${i}">Kookdag aan</button>
+   <button class="btn out" data-a="close" style="margin-top:10px">Annuleren</button>`);
+}
+function changeDay(wk, i, fn, label) {
+  const d = S.plans[wk].days[i];
+  ui.undo = [{wk, i, prev:{...d}}];
+  fn(d); save(); close(); render(true);
+  pop(`.day[data-wk="${wk}"][data-day="${i}"] .bw, .day[data-wk="${wk}"][data-day="${i}"] .blk.off`);
+  const dd = addD(parse(wk), i);
+  snack(`${DN[i][0].toUpperCase()+DN[i][1]} ${dd.getDate()}: ${label}`, true);
+}
+
+// ---------- cook mode
+function cook(r) {
+  cook.rid = r.id;
+  const P = persons();
+  const ingRows = r.ings.map((i,k) => `<label class="cing"><input type="checkbox" data-a="cing" data-k="${k}"><span>${esc(fmtQ(scaleQ(i.q,r,P)))} ${esc(i.u)} ${esc(i.n)}${i.q===''?', naar smaak':''}</span></label>`).join('');
+  const steps = [...r.prepS.map(s => ['p',s]), ...r.cookS.map(s => ['c',s])];
+  let html = `<p class="csec">Ingrediënten</p><div class="cst ingst cur" data-j="0"><span class="nr" id="ingnr">1</span><div class="cil"><b>${P} ${P===1?'persoon':'personen'}</b>${ingRows}</div></div>`;
+  let n = 1;
+  steps.forEach(([k,s],j) => {
+    if (k==='p' && j===0) html += '<p class="csec">Voorbereiding</p>';
+    if (k==='c' && j===r.prepS.length) html += '<p class="csec">Koken</p>';
+    html += `<button class="cst" data-j="${j+1}"><span class="nr">${++n}</span><span>${esc(s)}</span></button>`;
+  });
+  closeTok++, ov.innerHTML = `<section id="cook" role="dialog" aria-modal="true" aria-label="Kookmodus"><header><button data-a="close">Annuleren</button><span id="cnt">1 / ${n}</span></header><div id="cs">${html}</div><footer><button class="btn" id="cnext" data-a="cooknext">Volgende</button></footer></section>`;
+  enterOv();
+  const cs = document.getElementById('cs'), items = [...cs.querySelectorAll('.cst')], btn = document.getElementById('cnext');
+  let cur = 0;
+  const upd = () => {
+    const mid = cs.getBoundingClientRect().top + cs.clientHeight/2; let best = 0, bd = 1e9;
+    items.forEach((el,j) => { const b = el.getBoundingClientRect(); const dd = Math.abs(b.top + b.height/2 - mid); if (dd < bd) { bd = dd; best = j; } });
+    if (cs.scrollTop + cs.clientHeight >= cs.scrollHeight - 2) best = items.length - 1;
+    cur = best;
+    items.forEach((el,j) => el.classList.toggle('cur', j===best));
+    document.getElementById('cnt').textContent = `${best+1} / ${items.length}`;
+    const last = best === items.length - 1;
+    btn.textContent = last ? 'Voltooien' : 'Volgende';
+    btn.dataset.a = last ? 'cookdone' : 'cooknext';
+    btn.classList.toggle('acc', last);
+  };
+  cook.next = () => items[Math.min(cur+1, items.length-1)].scrollIntoView({block:'center'});
+  cook.ingDone = () => {
+    const boxes = [...cs.querySelectorAll('input[data-a=cing]')], all = boxes.every(b => b.checked);
+    document.getElementById('ingnr').innerHTML = all ? ICON.check : '1';
+    items[0].classList.toggle('ok', all);
+    if (all && cur === 0) setTimeout(cook.next, 350);
+  };
+  cs.addEventListener('scroll', () => requestAnimationFrame(upd), {passive:true});
+  items.forEach(el => el.addEventListener('click', e => { if (!el.classList.contains('cur') && !e.target.closest('input')) el.scrollIntoView({block:'center'}); }));
+  requestAnimationFrame(() => { items[0].scrollIntoView({block:'center', behavior:'instant'}); upd(); });
+  try { navigator.wakeLock?.request('screen').catch(() => {}); } catch(e) {}
+}
+
+// ---------- import parse
+function parseText(link, text) {
+  const lines = text.split(/\n+/).map(s => s.trim()).filter(Boolean);
+  const F = blank(); F.ings = []; F.cookS = []; F.src = link; F.imported = true;
+  const unitMap = {gr:'g',gram:'g',stuk:'stuks',stuks:'stuks',tenen:'teen',eetlepel:'el',theelepel:'tl'};
+  const re = /^[-•*▪︎]?\s*(\d+(?:[.,]\d+)?)\s*(g|gr|gram|kg|ml|l|el|tl|stuks?|teen|tenen|blik|bos|snuf|eetlepels?|theelepels?)?\.?\s+(.+)$/i;
+  lines.forEach((l, k) => {
+    const t = l.match(/(\d+)\s*min/i);
+    if (k === 0 && !re.test(l)) { F.title = l.replace(/[#*_]/g,'').slice(0,80); return; }
+    const m = l.match(re);
+    if (m && l.length < 60 && !/^\d+[.)]\s/.test(l)) { const raw = (m[2]||'').toLowerCase(); const u = unitMap[raw] || unitMap[raw.replace(/s$/,'')] || (UNITS.includes(raw) ? raw : ''); F.ings.push(I(parseFloat(m[1].replace(',','.')), u, m[3])); return; }
+    if (t && !F.cook) F.cook = t[1];
+    if (l.length > 20) F.cookS.push(l.replace(/^\d+[.)]\s*/,''));
+  });
+  if (!F.ings.length) F.ings = [I('','g','')];
+  if (!F.cookS.length) F.cookS = [''];
+  return F;
+}
+
+// ---------- form helpers
+function readForm() {
+  const F = ui.F;
+  document.querySelectorAll('#rf [data-f]').forEach(el => {
+    const f = el.dataset.f, j = +el.dataset.j;
+    if (f==='iq') F.ings[j].q = el.value.trim()==='' ? '' : parseFloat(el.value.replace(',','.'));
+    else if (f==='iu') F.ings[j].u = el.value;
+    else if (f==='in') F.ings[j].n = el.value;
+    else if (f==='prepS' || f==='cookS') F[f][j] = el.value;
+    else F[f] = el.value;
+  });
+}
+function saveForm() {
+  readForm();
+  const F = ui.F, E = {};
+  const ings = F.ings.filter(i => i.n.trim()), cookS = F.cookS.filter(s => s.trim());
+  if (!F.title.trim()) E.title = 1; if (!ings.length) E.ings = 1; if (!cookS.length) E.cookS = 1;
+  ui.errs = E;
+  if (Object.keys(E).length) { render(true); document.querySelector('.bad')?.focus(); return; }
+  const data = {title:F.title.trim(), desc:F.desc.trim(), tags:F.tags.slice(), icon:F.icon, serv:F.serv, prep:+F.prep||0, cook:+F.cook||0, ings:ings.map(i => ({q:i.q==='' || isNaN(i.q) ? '' : i.q, u:i.u, n:i.n.trim()})), prepS:F.prepS.filter(s => s.trim()), cookS, src:F.src.trim(), photo:F.photo};
+  let id = F.id;
+  if (id) Object.assign(R(id), data);
+  else { id = 'r' + Date.now().toString(36); S.recipes.push({id, rating:0, tint:S.recipes.length % TINTS.length, created:now().getTime(), ...data}); }
+  save(); ui.F = null; ui.errs = {}; ui.screen = 'detail'; ui.id = id; ui.from = ui.from || 'recipes';
+  render(); snack('Recept opgeslagen');
+}
+function leaveForm() { const id = ui.F?.id; ui.F = null; ui.errs = {}; if (id && R(id)) { ui.screen = 'detail'; ui.id = id; } else { ui.screen = null; if (ui.from) ui.tab = ui.from; ui.from = null; } render(); }
+function openForm(F) { ui.F = F; ui.errs = {}; ui.screen = 'form'; render(); readForm(); ui.F0 = JSON.stringify(ui.F); }
+function dirty() { if (!ui.F) return false; readForm(); return JSON.stringify(ui.F) !== ui.F0; }
+
+// ---------- events
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-a]'); if (!el) return;
+  const a = el.dataset.a, ds = el.dataset;
+  if (el.tagName === 'INPUT') return;
+  switch (a) {
+    case 'tab': ui.pers = null; ui.ctx = null; ui.noteEdit = null; ui.tf = 'all'; ui.tab = ds.v; ui.screen = null; ui.from = null; if (ds.v==='week') ui.wk = 0; close(); render(); { const ic = document.querySelector(`#nav button[data-v="${ds.v}"] svg`); NAVFX[ds.v]?.(ic); } break;
+    case 'settings': close(); stdSheet(); break;
+    case 'settings_old': ui.from = ui.screen ? ui.from : ui.tab; ui.screen = 'settings'; close(); render(); break;
+    case 'back': goBack(); break;
+    case 'open': close(); ui.noteEdit = null; ui.pers = null; ui.ctx = ds.wk ? {wk:ds.wk, i:+ds.i} : null; ui.tf = 'all'; ui.screen = 'detail'; ui.id = ds.id; ui.from = ds.from || ui.tab;
+      { const src = el.classList.contains('card') ? el.querySelector('.ph') : null;
+        if (src && !reduced()) { const r1 = src.getBoundingClientRect(); ui.listY = window.scrollY; ui.noNavAnim = true; render();
+          slideIn('#view .rb'); flyPhoto(src, r1, document.querySelector('#view .ph.hero')); }
+        else render(); }
+      break;
+    case 'rate': { const r = R(ds.id); r.rating = r.rating === +ds.v ? +ds.v - 1 : +ds.v; save(); render(true); break; }
+    case 'cook': cook(R(ds.id)); break;
+    case 'cooknext': cook.next(); break;
+    case 'cookdone': { const r = R(cook.rid); closeTok++, ov.innerHTML = `<section id="cook" role="dialog" aria-modal="true" aria-labelledby="nt"><header><button data-a="close">Overslaan</button></header><div class="f" style="flex:1"><h2 id="nt" style="font-size:28px">Aantekeningen</h2><p style="margin:-10px 0 0;color:var(--mute)">${esc(r.title)}</p><textarea class="in" id="cnote" aria-label="Aantekeningen" style="flex:1;min-height:220px">${esc(r.notes||'')}</textarea></div><footer><button class="btn acc" data-a="cnsave">Opslaan</button></footer></section>`; enterOv(); document.getElementById('cnote').focus(); break; }
+    case 'cnsave': { const r = R(cook.rid); r.notes = document.getElementById('cnote').value.trim(); save(); close(); render(true); snack(r.notes ? 'Aantekening opgeslagen' : 'Eet smakelijk'); break; }
+    case 'nedit': ui.noteEdit = ds.id || null; render(true); if (ds.id) document.getElementById('rnote')?.focus(); break;
+    case 'nsave': { const r = R(ds.id); r.notes = document.getElementById('rnote').value.trim(); ui.noteEdit = null; save(); render(true); break; }
+    case 'cooktoday': { const t = today(), wk = wkOf(t), i = dow(t); const p = ensure(wk); p.days[i].on = true; p.days[i].rid = pick(wk, i); save(); render(); break; }
+    case 'wk': { const v = ui.wk + +ds.v; if (v <= 1 && v >= -8) { ui.wk = v; ui.slide = +ds.v; render(true); } break; }
+    case 'day': { const d = S.plans[ds.wk].days[+ds.i]; if (d.on && R(d.rid)) daySheet(ds.wk, +ds.i); else changeDay(ds.wk, +ds.i, x => { x.on = true; x.rid = pick(ds.wk, +ds.i); }, 'kookdag aan'); break; }
+    case 'reroll': changeDay(ds.wk, +ds.i, d => { d.rid = pick(ds.wk, +ds.i, d.rid); }, 'ander recept'); break;
+    case 'toggle': { const d0 = S.plans[ds.wk].days[+ds.i]; const on = !(d0.on && d0.rid); changeDay(ds.wk, +ds.i, d => { d.on = on; d.rid = on ? pick(ds.wk, +ds.i) : null; if (!on) d.pers = null; }, on ? 'kookdag aan' : 'geen kookdag'); break; }
+    case 'undo': if (ui.undo) { ui.undo.forEach(u => { S.plans[u.wk].days[u.i] = u.prev; }); ui.undo = null; save(); document.getElementById('snack')?.remove(); render(true); } break;
+    case 'close': close(); break;
+    case 'pers': { const v = Math.max(1, Math.min(12, persons() + +ds.v)), d = ctxDay(); if (d && d.on) { d.pers = v === S.settings.persons ? null : v; save(); } else ui.pers = v; render(true); break; }
+    case 'gpers': { const d = S.plans[ds.wk].days[+ds.i]; const v = Math.max(1, Math.min(12, dayPers(d) + +ds.v)); d.pers = v === S.settings.persons ? null : v; save(); render(true); break; }
+    case 'qclear': ui.q = ''; render(true); document.getElementById('rq')?.focus(); break;
+    case 'xadd': { const l = (S.extra[ds.wk] ||= []); if (!l.includes(ds.v)) l.push(ds.v); save(); render(true); slideIn('.list > .grp:first-child'); break; }
+    case 'xrm': { S.extra[ds.wk] = (S.extra[ds.wk] || []).filter(n => n !== ds.v); save(); render(true); break; }
+    case 'gonext': document.getElementById('snack')?.remove(); close(); ui.screen = null; ui.from = null; ui.tab = 'week'; ui.wk = 1; render(); break;
+    case 'keyclear': try { localStorage.removeItem('recepten-apikey'); } catch(e) {} close(); snack('API-sleutel gewist'); break;
+    case 'tf': { const was = ui.tf; ui.tf = (ds.v !== 'all' && ui.tf === ds.v) ? 'all' : ds.v; render(true); if (ui.tf !== was) slideIn('.rb > .sec, .rb > .notes, .rb > .add'); break; }
+    case 'filt': if (!ds.v) ui.filter = []; else ui.filter = ui.filter.includes(ds.v) ? ui.filter.filter(t => t !== ds.v) : [...ui.filter, ds.v]; render(true); break;
+    case 'ftag': readForm(); ui.F.tags = ui.F.tags.includes(ds.v) ? ui.F.tags.filter(t => t !== ds.v) : [...ui.F.tags, ds.v]; render(true); break;
+    case 'faddtag': { readForm(); const v = document.getElementById('fnewtag').value.trim(); if (v) { const t = v[0].toUpperCase() + v.slice(1); if (!ui.F.tags.includes(t)) ui.F.tags.push(t); } render(true); document.getElementById('fnewtag')?.focus(); break; }
+    case 'fnophoto': readForm(); ui.F.photo = ''; render(true); break;
+    case 'ficon': readForm(); modal('Kies een icoon', '', `<div class="icg">${Object.keys(FOOD).map(n => `<button type="button" data-a="fpick" data-v="${n}" aria-pressed="${ui.F.icon===n}">${foodSvg(n)}<span>${n}</span></button>`).join('')}</div>`); break;
+    case 'fpick': ui.F.icon = ui.F.icon === ds.v ? '' : ds.v; close(); render(true); break;
+    case 'view': { const was = S.view; S.view = ds.v; save(); render(true); if (S.view !== was) slideIn('.list'); break; }
+    case 'exp': { ui.open[ds.k] = !ui.open[ds.k]; render(true); if (ui.open[ds.k]) { const t = document.querySelector(`[data-k="${CSS.escape(ds.k)}"]`); const tgt = t && (t.closest('.srow')?.querySelector('.subs') || t.closest('section.grp')); anim(tgt, [{opacity:0, transform:'translateY(-6px)'},{opacity:1, transform:'none'}], 'ed', {fill:'none'}); } break; }
+    case 'pantry': ui.open.pantry = !ui.open.pantry; render(true); break;
+    case 'new': sheet(`<h2 style="font-size:21px;margin:4px 0 14px">Nieuw recept</h2><button class="opt big" data-a="newblank"><b>Zelf invullen</b><span>Leeg formulier</span></button><button class="opt big" data-a="import"><b>Importeren</b><span>Link en tekst van Instagram of YouTube</span></button><button class="btn ghost" data-a="close">Annuleren</button>`); break;
+    case 'newblank': close(); ui.from = ui.screen ? ui.from : ui.tab; openForm(blank()); break;
+    case 'import': close(); ui.from = ui.tab; ui.screen = 'import'; render(); break;
+    case 'dmenu': sheet(`<button class="opt" data-a="edit">Bewerken</button><button class="opt red" data-a="del">Verwijderen</button><button class="btn out" data-a="close" style="margin-top:10px">Annuleren</button>`); break;
+    case 'edit': close(); openForm(toF(R(ui.id))); break;
+    case 'del': { const r = R(ui.id), p = plannedOn(r.id)[0]; modal('Recept verwijderen?', `${esc(r.title)}${p ? ` · gepland op ${DN[dow(p)]} ${short(p)}` : ''}`, `<button class="btn out" data-a="close">Annuleren</button><button class="btn red" data-a="delok">Verwijderen</button>`); break; }
+    case 'delok': {
+      const id = ui.id, t = today();
+      S.recipes = S.recipes.filter(r => r.id !== id);
+      Object.entries(S.plans).forEach(([wk,p]) => p.days.forEach((d,i) => { if (d.rid === id) d.rid = addD(parse(wk),i) >= t && S.recipes.length ? pick(wk, i, id) : null; }));
+      save(); close(); ui.screen = null; ui.tab = ui.from || 'recipes'; ui.from = null; render(); snack('Recept verwijderd'); break;
+    }
+    case 'fsave': saveForm(); break;
+    case 'fcancel': if (dirty()) modal('Wijzigingen weggooien?', '', `<button class="btn out" data-a="close">Doorgaan</button><button class="btn red" data-a="fdiscard">Weggooien</button>`); else leaveForm(); break;
+    case 'fdiscard': close(); leaveForm(); break;
+    case 'fadd': readForm(); ui.F[ds.k].push(ds.k==='ings' ? I('','g','') : ''); render(true); document.querySelector(`#rf [data-f="${ds.k==='ings'?'in':ds.k}"][data-j="${ui.F[ds.k].length-1}"]`)?.focus(); break;
+    case 'frm': readForm(); if (ui.F[ds.k].length > 1) ui.F[ds.k].splice(+ds.j, 1); else ui.F[ds.k][0] = ds.k==='ings' ? I('','g','') : ''; render(true); break;
+    case 'fserv': readForm(); ui.F.serv = Math.max(1, Math.min(12, ui.F.serv + +ds.v)); render(true); break;
+    case 'sday': S.settings.days[+ds.i] = S.settings.days[+ds.i] ? 0 : 1; save(); el.setAttribute('aria-pressed', !!S.settings.days[+ds.i]); break;
+    case 'spers': S.settings.persons = Math.max(1, Math.min(12, S.settings.persons + +ds.v)); save(); stdSheet(true); render(true); break;
+    case 'prm': S.settings.pantry.splice(+ds.i, 1); save(); pantrySheet(true); render(true); break;
+    case 'stdweek': stdSheet(); break;
+    case 'pmanage': pantrySheet(); break;
+    case 'rmore': moreSheet(); break;
+    case 'backup': {
+      const data = JSON.stringify({app:'recepten', v:1, recipes:S.recipes, settings:{...S.settings, sim:''}}, null, 1);
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], {type:'application/json'})); a.download = `recepten-backup-${dk(today())}.json`;
+      document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+      S.settings.lastBackup = Date.now(); save(); close(); render(true); snack('Back-up opgeslagen');
+      break;
+    }
+    case 'restore': modal('Back-up terugzetten?', 'Dit vervangt al je recepten.', `<div style="display:flex;flex-direction:column;gap:10px;width:100%"><label class="btn out" for="rfile" style="cursor:pointer">Bestand kiezen</label><input type="file" id="rfile" accept="application/json,.json" hidden><textarea class="in" id="rtext" style="min-height:110px" aria-label="Back-up plakken" placeholder="of plak de back-up hier"></textarea><div class="acts" style="margin:0"><button class="btn out" data-a="close">Annuleren</button><button class="btn red" data-a="restoreok">Terugzetten</button></div></div>`); break;
+    case 'restoreok': try { const d = JSON.parse(document.getElementById('rtext').value); if (!Array.isArray(d.recipes)) throw 0; S.recipes = d.recipes; S.settings = {...S.settings, ...d.settings}; S.plans = {}; S.checks = {}; save(); close(); render(); snack('Back-up teruggezet'); } catch(err) { document.getElementById('rtext').classList.add('bad'); } break;
+    case 'dismiss': S.settings.dismissed = now().getTime(); save(); render(true); break;
+    case 'simclear': S.settings.sim = ''; save(); close(); render(); snack('Terug naar nu'); break;
+    case 'reset': modal('Voorbeeldrecepten terugzetten?', 'Dit vervangt al je recepten en instellingen.', `<button class="btn out" data-a="close">Annuleren</button><button class="btn red" data-a="resetok">Opnieuw</button>`); break;
+    case 'resetok': S = fresh(); save(); close(); ui.screen = null; ui.tab = 'today'; render(); break;
+    case 'wipe': modal('Alle recepten wissen?', '', `<button class="btn out" data-a="close">Annuleren</button><button class="btn red" data-a="wipeok">Wissen</button>`); break;
+    case 'wipeok': S.recipes = []; S.plans = {}; S.checks = {}; save(); close(); ui.screen = null; ui.tab = 'today'; render(); break;
+  }
+});
+
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.dataset.a === 'cing') { cook.ingDone(); return; }
+  if (el.dataset.a === 'ck') { const c = (S.checks[el.dataset.wk] ||= {}); c[el.dataset.ck] = el.checked; save(); render(true); }
+  if (el.dataset.a === 'cksum') { const c = (S.checks[el.dataset.wk] ||= {}); el.dataset.cks.split(',').forEach(k => c[k] = el.checked); save(); render(true); }
+  if (el.id === 'rfile' && el.files[0]) { el.files[0].text().then(t => { const ta = document.getElementById('rtext'); if (ta) ta.value = t; }); }
+  if (el.id === 'sim') { S.settings.sim = el.value; save(); close(); ui.screen = null; render(); snack('Datum aangepast'); }
+  if (el.id === 'fphoto' && el.files[0]) {
+    const f = el.files[0], img = new Image(), url = URL.createObjectURL(f);
+    img.onload = () => { const s = Math.min(1, 900/Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = img.width*s; c.height = img.height*s; c.getContext('2d').drawImage(img,0,0,c.width,c.height); readForm(); ui.F.photo = c.toDataURL('image/jpeg', .8); URL.revokeObjectURL(url); render(true); };
+    img.src = url;
+  }
+});
+document.addEventListener('input', e => {
+  if (e.target.id === 'rq') { ui.q = e.target.value; document.getElementById('rres').innerHTML = recipeResults(); document.querySelector('[data-a=qclear]').hidden = !ui.q; return; }
+  if (e.target.id === 'itext') document.getElementById('iconv').disabled = !e.target.value.trim();
+});
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  if (e.target.id === 'rf') { if (document.activeElement?.id === 'fnewtag') { document.querySelector('[data-a=faddtag]').click(); return; } saveForm(); }
+  if (e.target.id === 'pf') { const v = document.getElementById('padd').value.trim(); if (v && !inPantry(v)) { S.settings.pantry.push(v.toLowerCase()); save(); pantrySheet(true); render(true); document.getElementById('padd')?.focus(); } }
+  if (e.target.id === 'imf') {
+    const link = document.getElementById('ilink').value.trim(), text = document.getElementById('itext').value, kIn = document.getElementById('apikey');
+    if (kIn && kIn.value.trim()) { try { localStorage.setItem('recepten-apikey', kIn.value.trim()); } catch(err) {} }
+    const key = apiKey();
+    if (!key || !navigator.onLine) { openForm(parseText(link, text)); return; }
+    const btn = document.getElementById('iconv'); btn.disabled = true; btn.textContent = 'Bezig…';
+    claudeParse(link, text, key).then(F => openForm(F)).catch(err => {
+      btn.disabled = false; btn.textContent = 'Omzetten';
+      if (err.message === 'sleutel') { try { localStorage.removeItem('recepten-apikey'); } catch(e2) {} render(true); document.getElementById('itext').value = text; document.getElementById('ilink').value = link; document.getElementById('iconv').disabled = false; snack('API-sleutel klopt niet'); }
+      else if (err.message === 'geen') snack('Geen recept herkend');
+      else snack('Omzetten mislukt');
+    });
+  }
+});
+let drag = null, sw = null;
+document.addEventListener('pointerdown', e => {
+  const v = document.getElementById('view');
+  if (!v.hasAttribute('data-sw') || !v.contains(e.target) || e.target.closest('input,textarea,select,.gp,.pers')) { sw = null; return; }
+  sw = {x:e.clientX, y:e.clientY, t:performance.now()};
+});
+document.addEventListener('pointerup', e => {
+  if (!sw) return; const dx = e.clientX - sw.x, dy = e.clientY - sw.y, dt = performance.now() - sw.t; sw = null;
+  if (typeof drag !== 'undefined' && drag && drag.on) return;
+  if (Math.abs(dx) < 70 || Math.abs(dx) < 1.6 * Math.abs(dy) || dt > 700) return;
+  suppressClick = true; setTimeout(() => { suppressClick = false; }, 80);
+  onSwipe(dx < 0 ? 'left' : 'right');
+});
+document.addEventListener('pointercancel', () => { sw = null; });
+document.addEventListener('pointerdown', e => {
+  const b = e.target.closest('.blk[data-drag]'); if (!b || ui.screen || ui.tab !== 'week') return;
+  const day = b.closest('.day');
+  drag = {b, day, x:e.clientX, y:e.clientY, id:e.pointerId, on:false, t:setTimeout(() => {
+    if (!drag) return; drag.on = true; suppressClick = true;
+    const bw = b.closest('.bw'), r = bw.getBoundingClientRect();
+    const g = bw.cloneNode(true); g.id = 'ghost'; g.style.width = r.width + 'px'; g.style.height = r.height + 'px'; g.style.left = r.left + 'px'; g.style.top = r.top + 'px';
+    document.body.appendChild(g); drag.g = g; drag.dx = drag.x - r.left; drag.dy = drag.y - r.top; day.classList.add('lift');
+    if (!anim(g, [{transform:'scale(1)', boxShadow:'0 2px 6px rgba(0,0,0,.15)'},{transform:'scale(1.07)', boxShadow:'0 16px 32px rgba(0,0,0,.3)'}], 'sf')) g.style.transform = 'scale(1.07)';
+    try { navigator.vibrate?.(15); } catch(err) {}
+  }, 380)};
+});
+const overDay = (x,y) => { const el = document.elementFromPoint(x,y); return el && el.closest('.day[data-drop]'); };
+document.addEventListener('pointermove', e => {
+  if (!drag) return;
+  if (!drag.on) { if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 10) { clearTimeout(drag.t); drag = null; } return; }
+  drag.g.style.left = (e.clientX - drag.dx) + 'px'; drag.g.style.top = (e.clientY - drag.dy) + 'px';
+  document.querySelectorAll('.day.over').forEach(d => d.classList.remove('over'));
+  const t = overDay(e.clientX, e.clientY); if (t && t !== drag.day) t.classList.add('over');
+});
+const endDrag = e => {
+  if (!drag) return; clearTimeout(drag.t);
+  if (drag.on) {
+    const t = e && overDay(e.clientX, e.clientY), wk = drag.day.dataset.wk, i = +drag.day.dataset.day;
+    drag.g.remove(); document.querySelectorAll('.day.over,.day.lift').forEach(d => d.classList.remove('over','lift'));
+    if (t && t !== drag.day && t.dataset.wk === wk) {
+      const j = +t.dataset.day, P = S.plans[wk].days, a = P[i], bD = P[j];
+      ui.undo = [{wk, i, prev:{...a}}, {wk, i:j, prev:{...bD}}];
+      const dA = addD(parse(wk), i), dB = addD(parse(wk), j), lab = (n,d) => `${DN[n][0].toUpperCase()+DN[n][1]} ${d.getDate()}`;
+      let msg;
+      if (bD.on && R(bD.rid)) { const x = a.rid; a.rid = bD.rid; bD.rid = x; msg = `${lab(i,dA)} en ${lab(j,dB)} omgewisseld`; }
+      else { bD.on = true; bD.rid = a.rid; bD.pers = a.pers || null; a.on = false; a.rid = null; a.pers = null; msg = `Verplaatst naar ${lab(j,dB)}`; }
+      save(); render(true); pop(`.day[data-wk="${wk}"][data-day="${i}"] > :last-child, .day[data-wk="${wk}"][data-day="${j}"] > :last-child`); snack(msg, true);
+    }
+    setTimeout(() => { suppressClick = false; }, 50);
+  }
+  drag = null;
+};
+document.addEventListener('pointerup', endDrag);
+document.addEventListener('pointercancel', () => endDrag(null));
+document.addEventListener('touchmove', e => { if (drag && drag.on) e.preventDefault(); }, {passive:false});
+document.addEventListener('contextmenu', e => { if (e.target.closest('.blk[data-drag]')) e.preventDefault(); });
+document.addEventListener('click', e => { if (suppressClick) { e.stopPropagation(); e.preventDefault(); } }, true);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && ov.innerHTML) close(); });
+
+try { navigator.storage?.persist?.(); } catch(e) {}
+const qs = new URLSearchParams(location.search);
+if (qs.has('text') || qs.has('url') || qs.has('title')) {
+  const txt = qs.get('text') || '', url = qs.get('url') || (txt.match(/https?:\/\/\S+/) || [''])[0];
+  ui.tab = 'recipes'; ui.from = 'recipes'; ui.screen = 'import';
+  history.replaceState(null, '', location.pathname);
+  render();
+  document.getElementById('ilink').value = url;
+  const body = [qs.get('title') || '', txt.replace(url, '').trim()].filter(Boolean).join('\n');
+  document.getElementById('itext').value = body;
+  document.getElementById('iconv').disabled = !body.trim();
+} else render();
+if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+</script>
+</body>
+</html>
