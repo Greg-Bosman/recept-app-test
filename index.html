@@ -55,7 +55,7 @@ h1,h2,h3{margin:0;line-height:1.15}
 .pad{padding:16px 18px}
 .chip{display:inline-flex;align-items:center;font-size:13px;font-weight:600;padding:5px 11px;border-radius:999px;background:var(--soft)}
 .ph{display:grid;place-items:center;border-radius:14px;overflow:hidden;color:rgba(0,0,0,.55);font-weight:800}
-.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}.ph.noimg{background:var(--line)}
 .ph.ico{color:#1d1b19}.ph.ico svg{width:46%;height:46%;max-width:150px}
 .bdg{position:absolute;right:8px;bottom:8px;width:34px;height:34px;border-radius:50%;background:#fff;color:#1d1b19;display:grid;place-items:center}.bdg svg{width:20px;height:20px}
 .empty{min-height:calc(100dvh - 200px);display:flex;flex-direction:column;justify-content:center;gap:12px;padding:24px}
@@ -304,47 +304,90 @@ const MN = ['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','d
 const MF = ['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'];
 
 const I = (q,u,n) => ({q,u,n});
-const DUMMY = [
- {id:'r1',title:'Pasta pesto met kip',desc:'Snelle doordeweekse pasta met verse pesto en geroosterde tomaatjes.',tags:['Pasta','Snel'],rating:4,serv:2,prep:10,cook:15,tint:0,
-  ings:[I(200,'g','penne'),I(2,'stuks','kipfilet'),I(90,'g','groene pesto'),I(250,'g','cherrytomaatjes'),I(50,'g','rucola'),I(30,'g','Parmezaanse kaas'),I('','','olijfolie')],
-  prepS:['Snijd de kipfilet in reepjes en halveer de tomaatjes.','Rasp de Parmezaanse kaas.'],
-  cookS:['Kook de penne volgens de verpakking.','Bak de kip in olijfolie goudbruin, ongeveer 6 minuten.','Voeg de tomaatjes toe en bak 2 minuten mee.','Meng de pasta met pesto, kip en tomaatjes. Serveer met rucola en kaas.'],src:'https://www.instagram.com/'},
- {id:'r2',title:'Rode curry met garnalen',desc:'Romige Thaise curry met kokosmelk en knapperige groenten.',tags:['Aziatisch'],rating:5,serv:2,prep:15,cook:20,tint:1,
-  ings:[I(150,'g','jasmijnrijst'),I(200,'g','garnalen'),I(400,'ml','kokosmelk'),I(2,'el','rode currypasta'),I(1,'stuks','rode paprika'),I(150,'g','sperziebonen'),I(1,'stuks','limoen')],
-  prepS:['Snijd de paprika in reepjes en halveer de sperziebonen.','Pers de limoen uit.'],
-  cookS:['Kook de rijst.','Bak de currypasta 1 minuut in een wok.','Voeg de kokosmelk en groenten toe en laat 8 minuten pruttelen.','Voeg de garnalen toe en gaar 3 minuten. Breng op smaak met limoensap.'],src:''},
- {id:'r3',title:'Shakshuka',desc:'Eieren gepocheerd in een kruidige tomatensaus.',tags:['Vegetarisch','Snel'],rating:4,serv:2,prep:10,cook:20,tint:4,
-  ings:[I(4,'stuks','eieren'),I(1,'blik','tomatenblokjes'),I(1,'stuks','ui'),I(2,'teen','knoflook'),I(1,'stuks','rode paprika'),I(1,'tl','komijn'),I(1,'bos','koriander'),I(2,'stuks','pitabroodjes'),I('','','olijfolie')],
-  prepS:['Snipper de ui, hak de knoflook en snijd de paprika in blokjes.'],
-  cookS:['Fruit ui, knoflook en paprika 5 minuten in olijfolie.','Voeg komijn en tomatenblokjes toe en laat 10 minuten inkoken.','Maak kuiltjes en breek de eieren erin. Deksel erop, 6 minuten.','Bestrooi met koriander en serveer met warme pita.'],src:''},
- {id:'r4',title:'Zalm uit de oven met krieltjes',desc:'Alles op één bakplaat, met citroen en dille.',tags:['Vis','Oven'],rating:5,serv:2,prep:10,cook:30,tint:6,
-  ings:[I(2,'stuks','zalmfilet'),I(500,'g','krieltjes'),I(250,'g','broccoli'),I(1,'stuks','citroen'),I(1,'bos','dille'),I('','','olijfolie'),I('','','zout')],
-  prepS:['Verwarm de oven voor op 200 °C.','Halveer de krieltjes en snijd de broccoli in roosjes.'],
-  cookS:['Rooster de krieltjes met olijfolie en zout 15 minuten.','Leg zalm en broccoli erbij, met schijfjes citroen.','Bak nog 12 minuten en bestrooi met dille.'],src:'https://www.youtube.com/'},
- {id:'r5',title:'Mexicaanse wraps',desc:'Gehakt, bonen en avocado in warme tortilla\u2019s.',tags:['Snel'],rating:3,serv:2,prep:15,cook:10,tint:5,
-  ings:[I(6,'stuks','tortillawraps'),I(300,'g','rundergehakt'),I(1,'blik','zwarte bonen'),I(1,'blik','mais'),I(1,'stuks','avocado'),I(100,'g','geraspte kaas'),I(1,'stuks','limoen')],
-  prepS:['Spoel bonen en mais af.','Prak de avocado met limoensap.'],
-  cookS:['Bak het gehakt rul.','Voeg bonen en mais toe en warm 3 minuten mee.','Verwarm de wraps en vul ze met gehakt, avocado en kaas.'],src:''},
- {id:'r6',title:'Risotto met paddenstoelen',desc:'Romige risotto met kastanjechampignons en Parmezaan.',tags:['Vegetarisch'],rating:4,serv:2,prep:10,cook:30,tint:7,
-  ings:[I(200,'g','risottorijst'),I(250,'g','kastanjechampignons'),I(1,'stuks','ui'),I(750,'ml','groentebouillon'),I(50,'g','Parmezaanse kaas'),I(25,'g','roomboter')],
-  prepS:['Snipper de ui en snijd de champignons in plakjes.','Maak de bouillon warm.'],
-  cookS:['Fruit de ui in de boter en voeg de rijst toe.','Voeg scheut voor scheut bouillon toe, steeds roeren, ongeveer 20 minuten.','Bak de champignons apart goudbruin.','Roer champignons en kaas door de risotto.'],src:''},
- {id:'r7',title:'Chili sin carne',desc:'Stevige vegetarische chili met bonen.',tags:['Vegetarisch','Stoofpot'],rating:4,serv:2,prep:15,cook:40,tint:2,
-  ings:[I(1,'blik','kidneybonen'),I(1,'blik','tomatenblokjes'),I(1,'stuks','ui'),I(1,'stuks','paprika'),I(2,'teen','knoflook'),I(1,'tl','chilipoeder'),I(150,'g','rijst')],
-  prepS:['Snipper ui en knoflook, snijd de paprika in blokjes.'],
-  cookS:['Fruit ui, knoflook en paprika.','Voeg chilipoeder, tomaten en bonen toe.','Laat 30 minuten zachtjes stoven.','Kook de rijst en serveer.'],src:''},
- {id:'r8',title:'Pompoensoep',desc:'Fluweelzachte soep van flespompoen.',tags:['Soep','Vegetarisch'],rating:3,serv:2,prep:15,cook:25,tint:3,
-  ings:[I(1,'stuks','flespompoen'),I(1,'stuks','ui'),I(1,'l','groentebouillon'),I(100,'ml','kookroom'),I(1,'stuks','stokbrood')],
-  prepS:['Schil de pompoen en snijd hem in blokjes.','Snipper de ui.'],
-  cookS:['Fruit de ui en voeg de pompoen toe.','Voeg bouillon toe en kook 20 minuten.','Pureer de soep en roer de room erdoor.'],src:''}
+const DUMMY = [];
+
+const SEED2 = [
+ {id:'s1',title:'Kip fettuccine Alfredo',desc:'Romige pasta met kip en champignons, van Natasha\u2019s Kitchen.',tags:['Pasta','Kip'],rating:0,serv:2,prep:15,cook:20,tint:0,icon:'Pasta',photo:'https://i.ytimg.com/vi/LPPcNPdq_j4/hq720.jpg',
+  ings:[I(225,'g','kipfilet'),I(85,'g','fettuccine'),I(115,'g','witte champignons'),I(0.5,'stuks','kleine ui'),I(1,'teen','knoflook'),I(100,'ml','slagroom'),I(100,'ml','melk'),I(1,'el','peterselie'),I(2,'tl','olijfolie'),I(1,'tl','roomboter'),I('','','zout'),I('','','peper')],
+  prepS:['Snijd de kip in reepjes en bestrooi met zout en peper.','Snipper de ui, snijd de champignons in dikke plakken, hak de knoflook en de peterselie.'],
+  cookS:['Kook de fettuccine in ruim water met zout en giet af.','Bak de kip in een grote pan in een deel van de olie op middelhoog vuur goudbruin en gaar, ongeveer 5 minuten. Haal uit de pan en houd warm.','Doe de rest van de olie en de boter in de pan. Bak de ui 3 minuten, dan de champignons 5 tot 7 minuten. Bak de knoflook 30 seconden mee.','Schenk room en melk erbij en laat 8 tot 10 minuten zachtjes koken tot het begint te binden.','Doe de kip terug, roer de peterselie erdoor en breng op smaak.','Schep de pasta erdoor en verwarm 1 minuut. Zet het vuur uit, doe het deksel erop en laat 10 minuten staan zodat de saus dikker wordt.'],
+  src:'https://www.youtube.com/watch?v=LPPcNPdq_j4'},
+ {id:'s2',title:'Zoetzure kip met rijst',desc:'Kip met paprika in een kleverige zoetzure saus. Blijft 4 dagen goed in de koelkast.',tags:['Aziatisch','Kip','Rijst'],rating:0,serv:2,prep:10,cook:25,tint:4,icon:'',photo:'https://i.ytimg.com/vi/1N6hbRbyAeQ/hq720.jpg',
+  ings:[I(120,'g','basmatirijst'),I(560,'g','kipfilet of kippendij'),I(1,'stuks','grote paprika'),I(0.5,'stuks','ui'),I(2,'teen','knoflook'),I(6,'g','gember'),I(50,'ml','lichte sojasaus'),I(30,'ml','ananassap'),I(30,'g','honing'),I(15,'ml','worcestershiresaus'),I(15,'ml','appelciderazijn'),I(15,'g','ketchup'),I(5,'g','maizena'),I(20,'ml','zonnebloemolie'),I('','','zout')],
+  prepS:['Was de rijst tot het water helder is.','Snijd de kip in blokjes, de paprika in stukjes en de ui in reepjes. Hak knoflook en gember fijn.','Meng sojasaus, ananassap, honing, worcestershiresaus, azijn, ketchup en maizena tot een saus.'],
+  cookS:['Breng de rijst met 240 ml koud water en wat zout aan de kook. Deksel erop, laag vuur, 12 minuten koken en 10 minuten laten staan.','Bak de kip in de helft van de olie op hoog vuur rondom bruin, ongeveer 6 minuten (dijen 12 minuten). Giet vocht dat vrijkomt af en zet de kip apart.','Bak in de rest van de olie de ui en paprika 3 minuten. Bak knoflook en gember 1 minuut mee.','Doe de kip terug, schenk de saus erover en laat 2 tot 3 minuten indikken. Serveer met de rijst.'],
+  src:'https://www.youtube.com/watch?v=1N6hbRbyAeQ'},
+ {id:'s3',title:'Noedels met groente en kip',desc:'Chicken lo mein van Ian Fujimoto: gemarineerde kip, kool en wortel in een donkere sojasaus.',tags:['Aziatisch','Kip','Noedels'],rating:0,serv:2,prep:15,cook:15,tint:2,icon:'',photo:'https://i.ytimg.com/vi/6lOjH9PY-u4/oar2.jpg',
+  ings:[I(1,'stuks','kipfilet'),I(6,'el','lichte sojasaus'),I(1,'el','Shaoxing-wijn'),I(1,'tl','zuiveringszout'),I(1,'el','maizena'),I(0.5,'stuks','zoete ui'),I(1,'stuks','wortel'),I(100,'g','witte kool'),I(3,'stuks','lente-uitjes'),I(1,'el','donkere sojasaus'),I(2,'el','oestersaus'),I(2,'tl','sesamolie'),I(2,'teen','knoflook'),I(1,'cm','gember'),I(2,'tl','suiker'),I(450,'g','mie- of lo-meinnoedels'),I(3,'el','zonnebloemolie'),I('','','witte peper'),I('','','zout')],
+  prepS:['Snijd de kip in dunne reepjes en meng met 2 el lichte sojasaus, de Shaoxing-wijn, het zuiveringszout, de maizena, witte peper en zout. Laat 15 minuten marineren.','Snijd ui en wortel in dunne reepjes, snijd de kool fijn en de lente-ui in stukken.','Hak knoflook en gember fijn en meng met de rest van de lichte sojasaus, donkere sojasaus, oestersaus, sesamolie, suiker en witte peper.'],
+  cookS:['Kook de noedels kort volgens de verpakking, giet af en spoel koud.','Verhit de olie in een wok op hoog vuur en bak de kip gaar, 3 tot 4 minuten. Haal uit de wok.','Roerbak ui, wortel en kool 2 tot 3 minuten.','Doe noedels, saus en kip in de wok en hussel 2 minuten op hoog vuur. Schep de lente-ui erdoor.'],
+  src:'https://www.youtube.com/watch?v=6lOjH9PY-u4'},
+ {id:'s4',title:'One pot pasta',desc:'Romige spaghetti met knoflook en cherrytomaatjes, alles in \u00e9\u00e9n pan. Hoeveelheden zelf ingeschat, check de video.',tags:['Pasta','Vegetarisch','Snel'],rating:0,serv:2,prep:5,cook:20,tint:5,icon:'Pasta',photo:'https://i.ytimg.com/vi/rE5lAHCB0SE/oar2.jpg',
+  ings:[I(200,'g','spaghetti'),I(250,'g','cherrytomaatjes'),I(3,'teen','knoflook'),I(2,'el','olijfolie'),I(500,'ml','groentebouillon'),I(100,'ml','kookroom'),I(30,'g','Parmezaanse kaas'),I('','','basilicum'),I('','','chilivlokken'),I('','','zout'),I('','','peper')],
+  prepS:['Snijd de knoflook in plakjes en rasp de kaas.'],
+  cookS:['Bak tomaatjes en knoflook in de olijfolie op middelhoog vuur tot de tomaatjes openbarsten, ongeveer 5 minuten. Druk ze een beetje plat.','Voeg bouillon, spaghetti en een snuf chilivlokken toe. Kook 10 tot 12 minuten, vaak roeren, tot de pasta beetgaar is en het meeste vocht is opgenomen.','Roer room en kaas erdoor en breng op smaak. Serveer met basilicum.'],
+  src:'https://www.youtube.com/watch?v=rE5lAHCB0SE'},
+ {id:'s5',title:'Rijst vlees bowl',desc:'Sticky beef rice bowl met een gebakken ei. Hoeveelheden zelf ingeschat, check de video.',tags:['Aziatisch','Rijst','Vlees'],rating:0,serv:2,prep:5,cook:20,tint:7,icon:'Vlees',photo:'https://i.ytimg.com/vi/nOZHFTJSlLo/oar2.jpg',
+  ings:[I(150,'g','jasmijnrijst'),I(250,'g','rundergehakt'),I(2,'teen','knoflook'),I(1,'cm','gember'),I(3,'el','sojasaus'),I(2,'el','honing'),I(1,'tl','sesamolie'),I(1,'tl','maizena'),I(2,'stuks','eieren'),I(2,'stuks','lente-uitjes'),I('','','sesamzaad'),I('','','zonnebloemolie')],
+  prepS:['Hak knoflook en gember fijn en snijd de lente-ui in ringetjes.','Meng sojasaus, honing, sesamolie, maizena en 2 el water.'],
+  cookS:['Kook de rijst.','Bak het gehakt in een beetje olie op hoog vuur rul en bruin. Bak knoflook en gember 1 minuut mee.','Schenk de saus erbij en laat 2 minuten inkoken tot het plakkerig is.','Bak de eieren in een aparte pan.','Schep rijst in kommen met het gehakt en een ei erop. Bestrooi met lente-ui en sesamzaad.'],
+  src:'https://www.youtube.com/watch?v=nOZHFTJSlLo'},
+ {id:'s6',title:'Pok\u00e9 bowl met krokante kip',desc:'Sushirijst met panko-kip, mango, avocado en een pittige mayo, van Eef Kookt Zo.',tags:['Aziatisch','Kip','Rijst'],rating:0,serv:2,prep:15,cook:15,tint:1,icon:'',photo:'https://www.eefkooktzo.nl/wp-content/uploads/2022/11/Poke-bowl-met-krokante-kip.jpg',
+  ings:[I(150,'g','sushirijst'),I(1,'el','azijn'),I(1,'el','suiker'),I(2,'stuks','kipfilet'),I(30,'g','bloem'),I(1,'stuks','ei'),I(50,'g','panko'),I(3,'el','mayonaise'),I(2,'el','chilisaus'),I(1,'el','gembersiroop'),I(4,'stuks','minikomkommers'),I(0.5,'stuks','mango'),I(5,'stuks','radijsjes'),I(1,'stuks','avocado'),I(50,'g','edamame'),I('','','sesamzaad'),I('','','zonnebloemolie'),I('','','zout'),I('','','peper')],
+  prepS:['Laat de sushirijst 15 minuten weken in koud water en spoel af.','Sla de kipfilets plat, bestrooi met zout en peper. Zet bordjes klaar met bloem, losgeklopt ei en panko.','Snijd de komkommer in stukjes, de mango in blokjes, de radijs in plakjes en de avocado in plakken.','Meng mayonaise, chilisaus en gembersiroop.'],
+  cookS:['Kook de rijst met 300 ml water op laag vuur met het deksel erop, 10 tot 15 minuten. Meng azijn en suiker erdoor en laat afkoelen.','Haal de kip door bloem, ei en panko.','Bak de kip in een laagje olie van 1 tot 2 cm aan beide kanten goudbruin en laat uitlekken.','Verdeel rijst over twee kommen, leg de kip in repen en de groenten erop. Schenk de saus erover en bestrooi met sesamzaad.'],
+  src:'https://www.eefkooktzo.nl/poke-bowl-met-krokante-kip/'},
+ {id:'s7',title:'Couscous met feta en geroosterde groenten',desc:'Pompoen, courgette en paprika uit de oven op couscous, van Allerhande.',tags:['Vegetarisch','Oven'],rating:0,serv:2,prep:20,cook:25,tint:3,icon:'',photo:'https://static.ah.nl/static/recepten/img_113525_1024x748_JPG.jpg',
+  ings:[I(0.5,'stuks','pompoen'),I(0.5,'stuks','courgette'),I(0.5,'stuks','rode paprika'),I(2.5,'el','olijfolie'),I(200,'ml','water'),I(0.5,'stuks','groentebouillontablet'),I(150,'g','couscous'),I(75,'g','feta'),I('','','zout'),I('','','peper')],
+  prepS:['Verwarm de oven voor op 200 \u00b0C.','Schil de pompoen, haal de pitten eruit en snijd in blokjes van 2 cm. Snijd de courgette in kwarten en dan in stukken van 5 cm. Snijd de paprika in reepjes.'],
+  cookS:['Meng de groenten met 1 el olie, peper en zout. Rooster ze op een bakplaat met bakpapier in ongeveer 25 minuten goudbruin en zacht. Halverwege omscheppen.','Breng het water met het bouillontablet aan de kook. Haal van het vuur, roer couscous en de rest van de olie erdoor en laat 5 minuten afgedekt staan. Maak los met een vork.','Schep de couscous op een schaal, verkruimel de feta erover en leg de groenten erop.'],
+  src:'https://www.ah.nl/allerhande/recept/R-R1191151/couscous-met-feta-en-geroosterde-groenten'},
+ {id:'s8',title:'Kip-bonen burrito\u2019s',desc:'Gekruide kip met refried beans, rijst, ma\u00efs en kaas, krokant gebakken. Van RecipeTin Eats.',tags:['Mexicaans','Kip'],rating:0,serv:2,prep:15,cook:20,tint:6,icon:'',photo:'https://www.recipetineats.com/tachyon/2020/02/Chicken-Burritos_2.jpg',
+  ings:[I(240,'g','kipfilet'),I(0.5,'tl','uienpoeder'),I(0.5,'tl','gedroogde oregano'),I(1,'tl','komijn'),I(1,'tl','paprikapoeder'),I(1,'snuf','cayennepeper'),I(1,'el','olijfolie'),I(0.5,'stuks','kleine ui'),I(1,'teen','knoflook'),I(0.5,'stuks','rode paprika'),I(160,'g','refried beans'),I(65,'g','witte rijst'),I(2,'stuks','tortilla\u2019s (20 cm)'),I(160,'g','ma\u00efs uit blik'),I(60,'g','geraspte kaas'),I(1.5,'el','koriander'),I('','','zure room'),I('','','zout'),I('','','peper')],
+  prepS:['Meng uienpoeder, oregano, komijn, paprikapoeder, cayennepeper, \u00bd tl zout en wat peper.','Halveer de kipfilet horizontaal, besprenkel met de helft van de olie en wrijf in met de kruiden.','Snipper ui en knoflook, snijd de paprika in blokjes, laat de ma\u00efs uitlekken en hak de koriander.'],
+  cookS:['Kook de rijst.','Bak de kip in de rest van de olie op hoog vuur, 2 minuten per kant. Laat 2 minuten rusten en snijd in stukjes.','Bak in dezelfde pan ui en knoflook 1 minuut, dan de paprika 2 minuten.','Roer refried beans, kip en 25 ml water erdoor en laat 2 minuten inkoken. Laat 5 minuten afkoelen.','Verwarm de tortilla\u2019s kort. Leg rijst, vulling, ma\u00efs, kaas en koriander op het onderste deel, vouw de zijkanten in en rol strak op.','Bak de burrito\u2019s zonder olie 2 minuten per kant op middelhoog vuur. Serveer met zure room.'],
+  src:'https://www.recipetineats.com/chicken-burrito/'}
+];
+
+document.addEventListener('load', e => {
+  const im = e.target;
+  if (im instanceof HTMLImageElement && /i\.ytimg\.com/.test(im.src) && im.naturalWidth && im.naturalWidth <= 120) im.dispatchEvent(new Event('error'));
+}, true);
+document.addEventListener('error', e => {
+  const im = e.target; if (!(im instanceof HTMLImageElement) || !im.closest('.ph')) return;
+  const m = im.src.match(/i\.ytimg\.com\/vi\/([^/]+)\/(\w+)\.jpg/), order = ['hq720','oar2','hqdefault'];
+  if (m && order.indexOf(m[2]) < order.length - 1) { im.src = `https://i.ytimg.com/vi/${m[1]}/${order[order.indexOf(m[2]) + 1]}.jpg`; return; }
+  const ph = im.closest('.ph'); im.remove(); ph.classList.add('noimg');
+}, true);
+
+const SEED3 = [
+ {id:'c1',title:'Lichte pad krapow',desc:'Pittige Thaise roerbak met kip, paprika en basilicum, met een krokant gebakken ei.',tags:['Aziatisch','Kip','Rijst','Snel'],rating:0,serv:2,prep:10,cook:15,tint:2,icon:'',photo:'',
+  ings:[I(100,'g','jasmijnrijst'),I(250,'g','kipfilet'),I(1,'stuks','rode paprika'),I(100,'g','sperziebonen'),I(2,'stuks','eieren'),I(3,'teen','knoflook'),I(1,'stuks','rode peper'),I(20,'g','Thaise basilicum'),I(1,'el','oestersaus'),I(1,'el','lichte sojasaus'),I(1,'tl','vissaus'),I(0.5,'tl','suiker'),I(1.5,'el','zonnebloemolie'),I(0.5,'stuks','komkommer'),I(0.5,'stuks','limoen')],
+  prepS:['Hak de kipfilet heel fijn. Snijd de paprika in reepjes en de sperziebonen in stukjes van 1 cm.','Hak knoflook en rode peper fijn. Snijd de komkommer in plakjes en de limoen in partjes.','Meng oestersaus, sojasaus, vissaus, suiker en 3 el water.'],
+  cookS:['Spoel de rijst en kook hem volgens de verpakking. Laat afgedekt staan.','Verhit twee derde van de olie op middelhoog vuur en bak de eieren tot de randen krokant zijn. Leg ze apart.','Doe de rest van de olie in de pan, zet het vuur hoog en bak knoflook en peper 20 seconden. Bak de kip rul tot hij niet meer roze is.','Voeg paprika, sperziebonen en de saus toe en roerbak tot de bonen gaar zijn maar nog bite hebben. Voeg een scheutje water toe als de pan droog wordt.','Haal van het vuur en schep de basilicum erdoor. Serveer met rijst, het ei erop en komkommer en limoen ernaast.'],
+  src:'https://claude.ai/chat/e490cd31-471a-3ac9-b961-cfc248e60307'},
+ {id:'c2',title:'Slavinken met gebakken aubergine',desc:'Gekruide slavinken op knapperige aubergine, met tomatensalsa en yoghurt-knoflooksaus. Lekker met pita of bulgur.',tags:['Vlees'],rating:0,serv:2,prep:20,cook:20,tint:5,icon:'Vlees',photo:'',
+  ings:[I(4,'stuks','slavinken'),I(1,'stuks','grote aubergine'),I(1,'tl','zout'),I(3,'el','olijfolie'),I(2,'stuks','tomaten'),I(0.5,'stuks','rode ui'),I(2,'teen','knoflook'),I(1,'el','peterselie'),I(1,'el','citroensap'),I(150,'g','Griekse yoghurt'),I(1,'el','verse munt'),I(1,'tl','komijnpoeder'),I(1,'tl','paprikapoeder'),I(0.5,'tl','zwarte peper')],
+  prepS:['Snijd de aubergine in plakken van 1 cm, bestrooi met het zout en laat 15 minuten op keukenpapier uitlekken. Dep daarna droog.','Meng de yoghurt met 1 geperste teen knoflook, de munt en een snuf zout. Zet in de koelkast.','Meng de tomaat in blokjes, fijngesneden rode ui, de andere geperste teen knoflook, peterselie en citroensap. Breng op smaak met zout en peper.'],
+  cookS:['Bestrooi de slavinken met komijn, paprikapoeder en zwarte peper. Bak ze in 1 el olie op middelhoog vuur 8 tot 10 minuten rondom bruin en gaar. Houd warm.','Bak de aubergine in de rest van de olie op middelhoog tot hoog vuur in porties, 3 tot 4 minuten per kant, tot goudbruin en zacht.','Leg de aubergine op de borden met de slavinken erop. Schep de salsa erover en serveer met de yoghurtsaus.'],
+  src:'https://claude.ai/chat/2045d3b6-313e-47fd-a19b-1860c50e0fc8'},
+ {id:'c3',title:'Ratatouille met chipolataworstjes',desc:'Ratatouille met tomaat en meegestoofde worstjes, met krokante aardappelpartjes uit de oven.',tags:['Vlees','Oven'],rating:0,serv:4,prep:10,cook:25,tint:0,icon:'Aardappel',photo:'',
+  ings:[I(600,'g','aardappelpartjes'),I(5,'el','olijfolie'),I(1,'tl','gerookt paprikapoeder'),I(8,'stuks','chipolataworstjes'),I(1,'stuks','aubergine'),I(1,'stuks','courgette'),I(1,'stuks','rode paprika'),I(1,'stuks','gele paprika'),I(1,'stuks','ui'),I(3,'teen','knoflook'),I(1,'el','tomatenpuree'),I(2,'tl','Proven\u00e7aalse kruiden'),I(400,'g','tomatenblokjes'),I(1,'el','balsamicoazijn'),I(15,'g','verse basilicum'),I(0.5,'tl','zout'),I('','','peper')],
+  prepS:['Verwarm de oven voor op 220 \u00b0C.','Snijd aubergine en courgette in blokjes van 2 cm en de paprika\u2019s in stukken van 2 cm. Snipper de ui en snijd de knoflook fijn.'],
+  cookS:['Schep de aardappelpartjes om met 2 el olie, het paprikapoeder, peper en zout. Bak ze op een bakplaat met bakpapier in 25 minuten krokant. Halverwege omscheppen.','Bak de worstjes in 1 el olie in een hapjespan 5 minuten rondom bruin. Haal eruit, laat het bakvet in de pan en snijd elk worstje in 3 stukken.','Doe de rest van de olie erbij en bak de aubergine 5 minuten op hoog vuur. Bak ui en paprika 3 minuten mee.','Voeg courgette, knoflook, tomatenpuree en kruiden toe en bak 2 minuten mee.','Roer de tomatenblokjes erdoor en leg de worst terug. Laat met het deksel schuin op de pan 10 minuten zachtjes stoven.','Roer de balsamico erdoor, breng op smaak en scheur de basilicum erover. Serveer met de partjes.'],
+  src:'https://claude.ai/chat/da69eb17-d845-4f2d-ab83-e16d7e8e22c1'}
 ];
 
 let suppressClick = false;
 const KEY = 'recepten-proto-v1';
-const fresh = () => ({recipes:JSON.parse(JSON.stringify(DUMMY)).map(r => ({...r, icon:DICON[r.id]||''})), settings:{days:[1,1,0,1,1,0,1], persons:2, pantry:['zout','peper','olijfolie'], lastBackup:null, dismissed:null, sim:''}, plans:{}, checks:{}, view:'r'});
+const fresh = () => ({recipes:JSON.parse(JSON.stringify([...SEED3, ...SEED2])).map(r => ({...r, icon:DICON[r.id]||''})), settings:{days:[1,1,0,1,1,0,1], persons:2, pantry:['zout','peper','olijfolie'], lastBackup:null, dismissed:null, sim:''}, plans:{}, checks:{}, view:'r'});
 let S;
 const DICON = {r1:'Pasta',r2:'Vis',r4:'Vis',r5:'Vlees',r8:'Soep'};
 try { S = JSON.parse(localStorage.getItem(KEY)) || fresh(); } catch(e) { S = fresh(); }
+if (!S.settings.nodemo) { const demo = ['r1','r2','r3','r4','r5','r6','r7','r8']; if (S.recipes.some(r => demo.includes(r.id))) { S.recipes = S.recipes.filter(r => !demo.includes(r.id)); S.plans = {}; S.checks = {}; } S.settings.nodemo = 1; }
+if (!S.settings.seed3) { SEED3.forEach(r => { if (!S.recipes.some(x => x.id === r.id)) S.recipes.push(JSON.parse(JSON.stringify(r))); }); S.settings.seed3 = 1; }
+if (!S.settings.seed2) { SEED2.forEach(r => { if (!S.recipes.some(x => x.id === r.id)) S.recipes.push(JSON.parse(JSON.stringify(r))); }); S.settings.seed2 = 1; }
+try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {}
 S.recipes.forEach(r => { if (!('icon' in r)) r.icon = DICON[r.id] || ''; });
 S.extra ||= {}; S.seen ||= {};
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} };
@@ -372,7 +415,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const R = id => S.recipes.find(r => r.id === id);
 const total = r => (+r.prep||0) + (+r.cook||0);
 const tint = r => TINTS[(r?.tint ?? 0) % TINTS.length];
-const ph = (r, cls='') => r?.photo ? `<div class="ph ${cls}" style="position:relative"><img src="${esc(r.photo)}" alt="">${badge(r)}</div>` : r?.icon && FOOD[r.icon] ? `<div class="ph ico ${cls}" style="background:${tint(r)}">${foodSvg(r.icon)}</div>` : `<div class="ph ${cls}" style="background:${tint(r)}" aria-hidden="true"><span>${esc((r?.title||'?')[0].toUpperCase())}</span></div>`;
+const ph = (r, cls='') => r?.photo ? `<div class="ph ${cls}" style="position:relative"><img src="${esc(r.photo)}" alt="" referrerpolicy="no-referrer">${badge(r)}</div>` : r?.icon && FOOD[r.icon] ? `<div class="ph ico ${cls}" style="background:${tint(r)}">${foodSvg(r.icon)}</div>` : `<div class="ph ${cls}" style="background:${tint(r)}" aria-hidden="true"><span>${esc((r?.title||'?')[0].toUpperCase())}</span></div>`;
 const badge = r => r?.icon && FOOD[r.icon] ? `<span class="bdg">${foodSvg(r.icon)}</span>` : '';
 const fmtQ = q => { if (q==='' || q==null || isNaN(q)) return ''; const v = Math.round(q*10)/10; return String(v).replace('.', ','); };
 const scaleQ = (q, r, n = S.settings.persons) => (q==='' || q==null) ? '' : q * n / (r.serv || 2);
@@ -863,7 +906,6 @@ function moreSheet() {
    <button class="opt" data-a="backup">Back-up opslaan</button>
    <button class="opt" data-a="restore">Back-up terugzetten</button>
    ${apiKey() ? '<button class="opt" data-a="keyclear">Claude API-sleutel wissen</button>' : ''}
-   <button class="opt" data-a="reset">Voorbeeldrecepten terugzetten</button>
    <button class="opt red" data-a="wipe">Alle recepten wissen</button>
    <button class="btn out" data-a="close" style="margin-top:8px">Sluiten</button>`);
 }
